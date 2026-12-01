@@ -71,12 +71,13 @@ html[data-theme="dark"] {
 .organizer{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}.organizer .field{min-width:180px}.create-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.create-row input{min-width:150px;flex:1}.create-row button{white-space:nowrap}.calendar-card{margin-top:14px}.calendar-header{display:flex;align-items:center;gap:8px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-day,.calendar-weekday{min-width:0;text-align:center}.calendar-weekday{padding:8px 0;color:var(--cp-text-muted);font-size:11px;font-weight:700}.calendar-day{min-height:58px;padding:8px;border:1px solid var(--cp-border);border-radius:10px}.calendar-day.has-session{background:var(--cp-accent-soft);color:var(--cp-accent);font-weight:700}.calendar-day.selected{border:2px solid var(--cp-accent)}.calendar-day span{display:block;font-size:10px;margin-top:3px}.calendar-empty{min-height:58px}.calendar-detail{margin-top:12px}.calendar-session{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--cp-border);padding:10px 0}.calendar-session button{padding:6px 10px}.setup{margin-bottom:14px}.setup p{margin-top:5px}
 @media(max-width:500px){.calendar-day{min-height:45px;padding:5px 2px}.calendar-day span{font-size:9px}}
 .nav-tabs{display:flex;gap:8px;margin:20px 0}.nav-tabs button[aria-selected="true"]{background:var(--cp-accent-soft);color:var(--cp-accent);border-color:var(--cp-accent);font-weight:700}.analysis-filters{margin-top:20px}.table-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}.table-filter .field{min-width:120px}.sort-button{border:0;background:transparent;color:inherit;padding:0;text-transform:inherit;font-weight:inherit;letter-spacing:inherit;text-align:inherit}.sort-button:hover{color:var(--cp-accent)}.sort-indicator{color:var(--cp-accent)}
+.player-link{border:0;padding:0;background:transparent;color:var(--cp-accent);font-weight:600;text-align:left}.player-cover{display:flex;align-items:center;gap:24px;padding:26px;margin:22px 0 14px;background:var(--cp-accent-soft);border-radius:16px}.player-avatar{display:grid;place-items:center;flex:none;width:112px;height:112px;border:1px dashed var(--cp-accent);border-radius:14px;color:var(--cp-accent);font-size:32px;font-weight:700}.player-cover h1{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}.player-cover p{margin-top:8px;color:var(--cp-text-muted)}.player-cover .player-context{color:var(--cp-accent);font-weight:600}.player-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.player-detail-stats dt{color:var(--cp-text-muted);font-size:12px}.player-detail-stats dd{margin:5px 0 0;font-size:22px;font-variant-numeric:tabular-nums}.player-detail h3{margin:18px 0 8px}.player-detail .table-wrap{margin-top:8px}@media(max-width:600px){.player-cover{gap:16px;padding:18px}.player-avatar{width:72px;height:72px;font-size:24px}.player-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div class="brand"><span class="brand-icon">◒</span><span>GPS <span style="color:var(--cp-text-muted)">/</span> CARGA</span></div><span class="tag">Análisis de rendimiento · Fútbol</span></header>
-  <nav class="nav-tabs" role="tablist" aria-label="Secciones"><button id="analysisTab" role="tab" aria-selected="true" aria-controls="analysisPanel">Análisis</button><button id="managementTab" role="tab" aria-selected="false" aria-controls="managementPanel" tabindex="-1">Equipos y temporadas</button></nav>
+  <nav class="nav-tabs" role="tablist" aria-label="Secciones"><button id="analysisTab" role="tab" aria-selected="true" aria-controls="analysisPanel">Análisis</button><button id="managementTab" role="tab" aria-selected="false" aria-controls="managementPanel" tabindex="-1">Equipos y temporadas</button><button id="playerTab" role="tab" aria-selected="false" aria-controls="playerPanel" tabindex="-1" disabled>Jugador</button></nav>
   <div id="message" class="message" role="status" aria-live="polite"></div>
   <section id="managementPanel" role="tabpanel" aria-labelledby="managementTab" hidden>
   <section class="hero"><div><div class="eyebrow">Organización deportiva</div><h1>Equipos y temporadas</h1><p>Crea equipos y organiza sus temporadas desde aquí.</p></div></section>
@@ -116,6 +117,20 @@ html[data-theme="dark"] {
     <div class="table-wrap"><table><thead id="playerHead"></thead><tbody id="players"></tbody></table></div></section>
   <section class="card table-card"><details><summary><strong>Todos los datos originales por jugador y sesión</strong></summary><p class="muted" style="margin:12px 0">Columnas originales de la exportación, sin sumar ni interpretar sus unidades.</p><div class="table-wrap"><table><thead id="rawHead"></thead><tbody id="rawRows"></tbody></table></div></details></section>
   <p class="foot">* Nombres y unidades según la exportación; confirma con tu proveedor los umbrales de velocidad, HMLD, tiempo y las unidades antes de interpretar los datos. El m/min es la media simple de los valores por sesión, no una media ponderada. La velocidad máxima es el máximo registrado. Las alertas son orientativas, no diagnósticos ni predicciones de lesión: contrasta minutos reales, rol, planificación, percepción de esfuerzo y contexto clínico. Los datos se guardan únicamente en este navegador y dispositivo; borrar los datos del navegador los elimina. No se envían a ningún servidor.</p>
+  </section>
+  <section id="playerPanel" role="tabpanel" aria-labelledby="playerTab" hidden>
+    <div class="player-cover" id="playerDetail" tabindex="-1">
+      <div class="player-avatar" id="playerAvatar" role="img" aria-label="Foto del jugador no disponible"></div>
+      <div><p class="player-context" id="playerDetailScope"></p><h1 id="playerDetailTitle"></h1><p>Perfil de jugador · Foto pendiente</p></div>
+    </div>
+    <button id="closePlayerDetail">← Volver al análisis</button>
+    <section class="card player-detail table-card" aria-label="Detalle del jugador">
+      <h2>Datos clave</h2><dl class="player-detail-stats" id="playerDetailStats"></dl>
+      <h2>Resumen de valoración</h2><div id="playerAssessment"></div>
+      <h3>Sesiones del jugador</h3>
+      <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
+      <p class="muted" style="margin-top:14px">* Unidades según la exportación; confirma los umbrales y unidades con el proveedor antes de interpretar los datos.</p>
+    </section>
   </section>
 </main>
 <script>
@@ -282,6 +297,7 @@ function render(){
   const max=Math.max(0,...data.map(x=>x.value));
   $("chart").innerHTML=data.length?data.map(({s,value})=>`<div class="chart-row"><span title="${escapeHTML(s.name)}">${displayDate(s.date)}</span><div class="bar-track"><div class="bar" style="width:${max>0?Math.max(0,value/max*100):0}%"></div></div><strong>${fmt(value,key==="sprints"?1:0)} ${metricUnits[key]}</strong></div>`).join(""):'<div class="empty">No hay datos disponibles para este filtro.</div>';
   renderAlerts(selected,pairs);
+  renderPlayerDetail();
   const playerRows=names.map(name=>{
     const rows=pairs.filter(p=>p.player===name),calc=k=>{const v=values(rows,k);return v.length?sum(v):null;},speed=values(rows,"max_speed");
     return {name,sessions:rows.length,distance:calc("total_distance"),hsr:calc("hsr"),sprints:calc("sprints"),hmld:calc("hmld"),acc:calc("num_acc_expl"),dec:calc("num_dec_expl"),minute:avg(values(rows,"minute_distance")),speed:speed.length?Math.max(...speed):null};
@@ -298,11 +314,11 @@ function render(){
   $("valueStatus").textContent=invalid?"Introduce límites numéricos válidos y un mínimo que no supere el máximo.":`El filtro de valores solo afecta a esta tabla · ${visible.length} de ${playerRows.length} jugadores.`;
   $("valueStatus").style.color=invalid?"var(--cp-danger)":"";
   $("playerHead").innerHTML=`<tr>${playerColumns.map(([key,label])=>`<th scope="col"${key===sortKey?` aria-sort="${sortDirection==="asc"?"ascending":"descending"}"`:""}><button class="sort-button" data-sort="${key}">${label} <span class="sort-indicator" aria-hidden="true">${key===sortKey?(sortDirection==="asc"?"↑":"↓"):""}</span></button></th>`).join("")}</tr>`;
-  $("players").innerHTML=visible.length?visible.map(row=>`<tr><td class="player-name">${escapeHTML(row.name)}</td>${playerColumns.slice(1).map(([key])=>`<td>${fmt(row[key],key==="minute"||key==="speed"?1:0)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="10" class="empty">${invalid?"Corrige los límites para ver el detalle.":"No hay jugadores para estos filtros."}</td></tr>`;
+  $("players").innerHTML=visible.length?visible.map(row=>`<tr><td class="player-name"><button class="player-link" data-player="${escapeHTML(row.name)}">${escapeHTML(row.name)}</button></td>${playerColumns.slice(1).map(([key])=>`<td>${fmt(row[key],key==="minute"||key==="speed"?1:0)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="10" class="empty">${invalid?"Corrige los límites para ver el detalle.":"No hay jugadores para estos filtros."}</td></tr>`;
   $("rawHead").innerHTML=`<tr><th>Sesión</th><th>Jugador</th><th>Dorsal</th>${rawFields.map(k=>`<th>${escapeHTML(k)}</th>`).join("")}</tr>`;
   $("rawRows").innerHTML=pairs.length?pairs.map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${escapeHTML(p.player)}</td><td>${escapeHTML(p.dorsal)}</td>${rawFields.map(k=>`<td>${fmt(p[k],3)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${rawFields.length+3}" class="empty">Sin datos.</td></tr>`;
 }
-function renderAlerts(selected,pairs){
+function playerSignals(pairs){
   const alerts=[];let eligible=0;
   for(const p of pairs){
     const previous=sessions.filter(s=>s.date<p.session.date).sort((a,b)=>b.date.localeCompare(a.date)||b.name.localeCompare(a.name,"es")).flatMap(s=>s.players.filter(x=>x.player===p.player).map(x=>({date:s.date,...x}))).slice(0,5);
@@ -315,6 +331,26 @@ function renderAlerts(selected,pairs){
     }
   }
   alerts.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+  return {alerts,eligible};
+}
+function renderPlayerDetail(){
+  $("playerTab").disabled=!selectedPlayer;
+  if(!selectedPlayer)return;
+  const pairs=sessions.flatMap(s=>s.players.filter(p=>p.player===selectedPlayer).map(p=>({session:s,...p})));
+  const total=values(pairs,"total_distance"),hsr=values(pairs,"hsr"),speeds=values(pairs,"max_speed");
+  const stat=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  $("playerDetailTitle").textContent=selectedPlayer;
+  $("playerAvatar").textContent=selectedPlayer.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]??"").join("").toLocaleUpperCase("es");
+  $("playerDetailScope").textContent=`${team().name} · ${season().name} · Toda la temporada`;
+  $("playerDetailStats").innerHTML=stat("Sesiones",fmt(pairs.length))+stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} m`)+stat("HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} m*`)+stat("Velocidad máxima*",fmt(speeds.length?Math.max(...speeds):null,1));
+  const {alerts,eligible}=playerSignals(pairs);
+  const summary=!eligible?"Historial insuficiente para comparar con sesiones anteriores.":alerts.length?`${alerts.length} ${alerts.length===1?"señal de variación":"señales de variación"} para revisar en la temporada.`:"Sin señales de variación según el criterio disponible.";
+  $("playerAssessment").innerHTML=`<p>${summary}</p><p class="muted">Comparación exploratoria de distancia, HSR y sprints: variaciones ≥50 % respecto a la mediana de hasta 5 sesiones anteriores, con al menos 3 valores. No es una valoración clínica ni mide el rendimiento por sí sola.</p>`+
+    (alerts.length?`<ul>${alerts.map(a=>`<li>${displayDate(a.p.session.date)} · ${escapeHTML(metricLabels[a.key])}: ${a.delta>0?"+":""}${fmt(a.delta*100,0)} % frente a la mediana de ${a.n} sesiones previas.</li>`).join("")}</ul>`:"");
+  $("playerSessions").innerHTML=pairs.length?[...pairs].reverse().map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sin sesiones para este jugador.</td></tr>';
+}
+function renderAlerts(selected,pairs){
+  const {alerts,eligible}=playerSignals(pairs);
   $("alertCount").textContent=`${alerts.length} señales`;
   const info='<div class="notice">Se señala una variación ≥50 % respecto a la mediana de hasta 5 sesiones anteriores del mismo jugador (mínimo 3 valores y mediana &gt; 0). No se comparan sesiones del mismo día. El umbral es exploratorio, no clínico.</div>';
   if(!eligible){$("alerts").innerHTML=info+'<p class="muted" style="margin-top:12px">Historial insuficiente para calcular señales fiables. Importa más sesiones anteriores.</p>';return;}
@@ -322,7 +358,10 @@ function renderAlerts(selected,pairs){
 }
 $("periods").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(!b)return;period=b.dataset.period;document.querySelectorAll("#periods button").forEach(x=>x.classList.toggle("active",x===b));render();});
 $("session").addEventListener("change",e=>{selectedSession=e.target.value;render();});
-$("player").addEventListener("change",e=>{selectedPlayer=e.target.value;render();});
+function openPlayer(name){selectedPlayer=name;render();if(name){selectTab("player");$("playerDetail").focus({preventScroll:true});window.scrollTo(0,0);}}
+$("player").addEventListener("change",e=>openPlayer(e.target.value));
+$("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
+$("closePlayerDetail").addEventListener("click",()=>{selectTab("analysis");$("player").focus();});
 $("chartMetric").addEventListener("change",render);
 $("valueMetric").addEventListener("change",render);
 for(const id of ["valueMin","valueMax"])$(id).addEventListener("input",render);
@@ -331,15 +370,15 @@ $("playerHead").addEventListener("click",e=>{const button=e.target.closest("[dat
 for(const id of ["team","manageTeam"])$(id).addEventListener("change",e=>{teamIndex=Number(e.target.value);seasonIndex=0;setScope();render();});
 for(const id of ["season","manageSeason"])$(id).addEventListener("change",e=>{seasonIndex=Number(e.target.value);setScope();render();});
 function selectTab(name,focus=false){
-  for(const key of ["analysis","management"]){
+  for(const key of ["analysis","management","player"]){
     const active=key===name,tab=$(key+"Tab");
     tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;$(key+"Panel").hidden=!active;
     if(active&&focus)tab.focus();
   }
 }
-for(const key of ["analysis","management"]){
+for(const key of ["analysis","management","player"]){
   $(key+"Tab").addEventListener("click",()=>selectTab(key));
-  $(key+"Tab").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();selectTab(e.key==="Home"?"analysis":e.key==="End"?"management":key==="analysis"?"management":"analysis",true);}});
+  $(key+"Tab").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const available=["analysis","management","player"].filter(k=>!$(k+"Tab").disabled),index=available.indexOf(key);selectTab(e.key==="Home"?available[0]:e.key==="End"?available.at(-1):available[(index+(e.key==="ArrowRight"?1:-1)+available.length)%available.length],true);}});
 }
 $("createTeam").addEventListener("click",()=>{
   const name=$("newTeam").value.trim();if(!name){setMessage("Introduce un nombre de equipo.",true);return;}
