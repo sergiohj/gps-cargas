@@ -70,14 +70,15 @@ html[data-theme="dark"] {
 .notice{border-left:0;border:1px solid var(--cp-border);border-radius:10px}
 .organizer{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}.organizer .field{min-width:180px}.create-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.create-row input{min-width:150px;flex:1}.create-row button{white-space:nowrap}.calendar-card{margin-top:14px}.calendar-header{display:flex;align-items:center;gap:8px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-day,.calendar-weekday{min-width:0;text-align:center}.calendar-weekday{padding:8px 0;color:var(--cp-text-muted);font-size:11px;font-weight:700}.calendar-day{min-height:58px;padding:8px;border:1px solid var(--cp-border);border-radius:10px}.calendar-day.has-session{background:var(--cp-accent-soft);color:var(--cp-accent);font-weight:700}.calendar-day.selected{border:2px solid var(--cp-accent)}.calendar-day span{display:block;font-size:10px;margin-top:3px}.calendar-empty{min-height:58px}.calendar-detail{margin-top:12px}.calendar-session{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--cp-border);padding:10px 0}.calendar-session button{padding:6px 10px}.setup{margin-bottom:14px}.setup p{margin-top:5px}
 @media(max-width:500px){.calendar-day{min-height:45px;padding:5px 2px}.calendar-day span{font-size:9px}}
-.nav-tabs{display:flex;gap:8px;margin:20px 0}.nav-tabs button[aria-selected="true"]{background:var(--cp-accent-soft);color:var(--cp-accent);border-color:var(--cp-accent);font-weight:700}.analysis-filters{margin-top:20px}.table-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}.table-filter .field{min-width:120px}.sort-button{border:0;background:transparent;color:inherit;padding:0;text-transform:inherit;font-weight:inherit;letter-spacing:inherit;text-align:inherit}.sort-button:hover{color:var(--cp-accent)}.sort-indicator{color:var(--cp-accent)}
+.nav-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.nav-tabs button[aria-selected="true"]{background:var(--cp-accent-soft);color:var(--cp-accent);border-color:var(--cp-accent);font-weight:700}.analysis-filters{margin-top:20px}.table-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}.table-filter .field{min-width:120px}.sort-button{border:0;background:transparent;color:inherit;padding:0;text-transform:inherit;font-weight:inherit;letter-spacing:inherit;text-align:inherit}.sort-button:hover{color:var(--cp-accent)}.sort-indicator{color:var(--cp-accent)}
 .player-link{border:0;padding:0;background:transparent;color:var(--cp-accent);font-weight:600;text-align:left}.player-cover{display:flex;align-items:center;gap:24px;padding:26px;margin:22px 0 14px;background:var(--cp-accent-soft);border-radius:16px}.player-avatar{display:grid;place-items:center;flex:none;width:112px;height:112px;border:1px dashed var(--cp-accent);border-radius:14px;color:var(--cp-accent);font-size:32px;font-weight:700}.player-cover h1{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}.player-cover p{margin-top:8px;color:var(--cp-text-muted)}.player-cover .player-context{color:var(--cp-accent);font-weight:600}.player-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.player-detail-stats dt{color:var(--cp-text-muted);font-size:12px}.player-detail-stats dd{margin:5px 0 0;font-size:22px;font-variant-numeric:tabular-nums}.player-detail h3{margin:18px 0 8px}.player-detail .table-wrap{margin-top:8px}@media(max-width:600px){.player-cover{gap:16px;padding:18px}.player-avatar{width:72px;height:72px;font-size:24px}.player-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.compare-controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.compare-chart{max-width:620px;margin:12px auto}.compare-chart svg{display:block;width:100%;height:auto}.compare-chart text{fill:var(--cp-text);font-size:14px}.compare-legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}.compare-legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--cp-accent);vertical-align:middle;margin-right:8px}.compare-legend span+span:before{border-top:3px dashed var(--cp-link)}.compare-bars{max-width:760px;margin:16px 0}.compare-bar-group{margin:18px 0}.compare-bar-line{display:grid;grid-template-columns:minmax(80px,160px) minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px}.compare-bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compare-bar-track{height:12px;background:var(--cp-surface-soft)}.compare-bar{height:100%;background:var(--cp-accent)}.compare-bar.second{background:var(--cp-link)}.compare-bar-value{min-width:72px;text-align:right;font-variant-numeric:tabular-nums}@media(max-width:500px){.compare-bar-line{grid-template-columns:minmax(60px,95px) minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div class="brand"><span class="brand-icon">◒</span><span>GPS <span style="color:var(--cp-text-muted)">/</span> CARGA</span></div><span class="tag">Análisis de rendimiento · Fútbol</span></header>
-  <nav class="nav-tabs" role="tablist" aria-label="Secciones"><button id="analysisTab" role="tab" aria-selected="true" aria-controls="analysisPanel">Análisis</button><button id="managementTab" role="tab" aria-selected="false" aria-controls="managementPanel" tabindex="-1">Equipos y temporadas</button><button id="playerTab" role="tab" aria-selected="false" aria-controls="playerPanel" tabindex="-1" disabled>Jugador</button></nav>
+  <nav class="nav-tabs" role="tablist" aria-label="Secciones"><button id="analysisTab" role="tab" aria-selected="true" aria-controls="analysisPanel">Análisis</button><button id="managementTab" role="tab" aria-selected="false" aria-controls="managementPanel" tabindex="-1">Equipos y temporadas</button><button id="playerTab" role="tab" aria-selected="false" aria-controls="playerPanel" tabindex="-1" disabled>Jugador</button><button id="compareTab" role="tab" aria-selected="false" aria-controls="comparePanel" tabindex="-1">Comparar</button></nav>
   <div id="message" class="message" role="status" aria-live="polite"></div>
   <section id="managementPanel" role="tabpanel" aria-labelledby="managementTab" hidden>
   <section class="hero"><div><div class="eyebrow">Organización deportiva</div><h1>Equipos y temporadas</h1><p>Crea equipos y organiza sus temporadas desde aquí.</p></div></section>
@@ -130,6 +131,15 @@ html[data-theme="dark"] {
       <h3>Sesiones del jugador</h3>
       <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
       <p class="muted" style="margin-top:14px">* Unidades según la exportación; confirma los umbrales y unidades con el proveedor antes de interpretar los datos.</p>
+    </section>
+  </section>
+  <section id="comparePanel" role="tabpanel" aria-labelledby="compareTab" hidden>
+    <section class="hero"><div><h1>Comparar jugadores</h1><p id="compareScope"></p></div></section>
+    <section class="card">
+      <h2>Comparativa por sesión</h2>
+      <p class="muted">Medias de toda la temporada seleccionada. Cambia de equipo o temporada desde Análisis o Equipos y temporadas.</p>
+      <div class="compare-controls"><div class="field"><label for="compareFirst">Primer jugador</label><select id="compareFirst"></select></div><div class="field"><label for="compareSecond">Segundo jugador</label><select id="compareSecond"></select></div></div>
+      <div id="compareResult" aria-live="polite"></div>
     </section>
   </section>
 </main>
@@ -212,7 +222,7 @@ function load() {
     saveBlocked=true;setMessage("No se pudieron leer los datos guardados o el almacenamiento está bloqueado. No se sobrescribirán los datos existentes.",true);return empty;
   }
 }
-let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
+let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
 const team=()=>organization.teams[teamIndex];
 const season=()=>team()?.seasons[seasonIndex];
 function persist(data){
@@ -281,6 +291,13 @@ const values = (rows,key)=>rows.map(r=>r[key]).filter(n=>n!=null);
 const sum = a=>a.reduce((x,y)=>x+y,0);
 const avg = a=>a.length?sum(a)/a.length:null;
 const median = a=>{const x=[...a].sort((a,b)=>a-b),mid=Math.floor(x.length/2);return x.length%2?x[mid]:(x[mid-1]+x[mid])/2;};
+const comparisonMetrics=[["total_distance","Distancia","m"],["hsr","HSR","m*"],["sprints","Sprints",""],["num_acc_expl","Aceleraciones",""],["num_dec_expl","Deceleraciones",""]];
+function comparisonRows(allSessions,first,second){
+  return comparisonMetrics.map(([key,label,unit])=>{
+    const calculate=name=>{const records=allSessions.flatMap(s=>s.players.filter(p=>p.player===name)),numbers=values(records,key);return {value:avg(numbers),count:numbers.length};};
+    return {key,label,unit,first:calculate(first),second:calculate(second)};
+  });
+}
 function render(){
   renderOrganization();refreshOptions();calendarRender();const selected=selectedSessions();
   const pairs=selected.flatMap(s=>s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer).map(p=>({session:s,...p})));
@@ -298,6 +315,7 @@ function render(){
   $("chart").innerHTML=data.length?data.map(({s,value})=>`<div class="chart-row"><span title="${escapeHTML(s.name)}">${displayDate(s.date)}</span><div class="bar-track"><div class="bar" style="width:${max>0?Math.max(0,value/max*100):0}%"></div></div><strong>${fmt(value,key==="sprints"?1:0)} ${metricUnits[key]}</strong></div>`).join(""):'<div class="empty">No hay datos disponibles para este filtro.</div>';
   renderAlerts(selected,pairs);
   renderPlayerDetail();
+  renderComparison();
   const playerRows=names.map(name=>{
     const rows=pairs.filter(p=>p.player===name),calc=k=>{const v=values(rows,k);return v.length?sum(v):null;},speed=values(rows,"max_speed");
     return {name,sessions:rows.length,distance:calc("total_distance"),hsr:calc("hsr"),sprints:calc("sprints"),hmld:calc("hmld"),acc:calc("num_acc_expl"),dec:calc("num_dec_expl"),minute:avg(values(rows,"minute_distance")),speed:speed.length?Math.max(...speed):null};
@@ -349,6 +367,34 @@ function renderPlayerDetail(){
     (alerts.length?`<ul>${alerts.map(a=>`<li>${displayDate(a.p.session.date)} · ${escapeHTML(metricLabels[a.key])}: ${a.delta>0?"+":""}${fmt(a.delta*100,0)} % frente a la mediana de ${a.n} sesiones previas.</li>`).join("")}</ul>`:"");
   $("playerSessions").innerHTML=pairs.length?[...pairs].reverse().map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sin sesiones para este jugador.</td></tr>';
 }
+function renderComparison(){
+  const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
+  if(!names.includes(compareFirst))compareFirst=names[0]??"";
+  if(!names.includes(compareSecond))compareSecond=names.find(name=>name!==compareFirst)??"";
+  const options=names.map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
+  for(const [id,value] of [["compareFirst",compareFirst],["compareSecond",compareSecond]]){$(id).innerHTML=options||'<option value="">Sin jugadores</option>';$(id).value=value;$(id).disabled=names.length<2;}
+  $("compareScope").textContent=team()&&season()?`${team().name} · ${season().name} · Toda la temporada`:"Selecciona un equipo y una temporada.";
+  if(names.length<2){$("compareResult").innerHTML='<p class="notice">Importa sesiones con al menos dos jugadores para comparar.</p>';return;}
+  if(compareFirst===compareSecond){$("compareResult").innerHTML='<p class="notice">Selecciona dos jugadores diferentes.</p>';return;}
+  const rows=comparisonRows(sessions,compareFirst,compareSecond);
+  const axes=rows.filter(row=>row.first.value!==null&&row.second.value!==null&&Math.max(row.first.value,row.second.value)>0);
+  let chart='<p class="notice">Se necesitan al menos tres métricas con datos de ambos jugadores y un valor distinto de cero para dibujar el radar.</p>';
+  if(axes.length>=3){
+    const point=(i,r)=>{const angle=-Math.PI/2+i*2*Math.PI/axes.length;return [300+Math.cos(angle)*r,240+Math.sin(angle)*r];};
+    const coords=(i,r)=>point(i,r).map(n=>n.toFixed(1)).join(",");
+    const rings=[0.25,0.5,0.75,1].map(scale=>`<polygon points="${axes.map((_,i)=>coords(i,145*scale)).join(" ")}" fill="none" stroke="var(--cp-border)"/>`).join("");
+    const spokes=axes.map((row,i)=>{const [x,y]=point(i,185),anchor=x<290?"end":x>310?"start":"middle";return `<line x1="300" y1="240" x2="${point(i,145)[0]}" y2="${point(i,145)[1]}" stroke="var(--cp-border)"/><text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${escapeHTML(row.label)}</text>`;}).join("");
+    const polygon=(key,color,dash)=>`<polygon points="${axes.map((row,i)=>coords(i,145*row[key].value/Math.max(row.first.value,row.second.value))).join(" ")}" fill="none" stroke="${color}" stroke-width="3"${dash?' stroke-dasharray="7 5"':""}/>`;
+    chart=`<div class="compare-chart"><svg viewBox="0 0 600 480" role="img" aria-label="Radar de medias por sesión normalizadas por métrica">${rings}${spokes}${polygon("first","var(--cp-accent)",false)}${polygon("second","var(--cp-link)",true)}</svg><div class="compare-legend"><span>${escapeHTML(compareFirst)}</span><span>${escapeHTML(compareSecond)}</span></div></div>`;
+  }
+  const cell=(value,unit)=>value.value===null?"—":`${fmt(value.value,1)} ${unit} <span class="muted">(${value.count} ${value.count===1?"sesión":"sesiones"})</span>`;
+  const bars=rows.map(row=>{
+    const max=Math.max(row.first.value??0,row.second.value??0);
+    const bar=(name,data,style)=>`<div class="compare-bar-line"><span class="compare-bar-name" title="${escapeHTML(name)}">${escapeHTML(name)}</span><div class="compare-bar-track" aria-hidden="true"><div class="compare-bar ${style}" style="width:${data.value===null||max===0?0:data.value/max*100}%"></div></div><span class="compare-bar-value">${data.value===null?"—":`${fmt(data.value,1)} ${row.unit}`}</span></div>`;
+    return `<div class="compare-bar-group"><strong>${escapeHTML(row.label)}${row.unit?` (${row.unit})`:""}</strong>${bar(compareFirst,row.first,"first")}${bar(compareSecond,row.second,"second")}</div>`;
+  }).join("");
+  $("compareResult").innerHTML=`<h3>Radar de medias</h3><p class="muted">Cada eje va de cero al mayor promedio de los dos jugadores para esa métrica. No es una referencia externa ni una valoración de rendimiento; se excluyen ejes sin datos de ambos o con ambos valores a cero.</p>${chart}<h3>Barras por métrica</h3><p class="muted">Valores reales medios por sesión. Para cada métrica las dos barras comparten una escala que empieza en cero; no se comparan longitudes entre métricas diferentes.</p><div class="compare-bars">${bars}</div><h3>Valores reales por sesión</h3><div class="table-wrap"><table><thead><tr><th>Métrica</th><th>${escapeHTML(compareFirst)}</th><th>${escapeHTML(compareSecond)}</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeHTML(row.label)}</td><td>${cell(row.first,row.unit)}</td><td>${cell(row.second,row.unit)}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="margin-top:12px">Las medias usan solo sesiones con dato disponible. La duración, el rol y el contexto pueden ser distintos. * Unidades y umbrales según la exportación.</p>`;
+}
 function renderAlerts(selected,pairs){
   const {alerts,eligible}=playerSignals(pairs);
   $("alertCount").textContent=`${alerts.length} señales`;
@@ -360,6 +406,8 @@ $("periods").addEventListener("click",e=>{const b=e.target.closest("button[data-
 $("session").addEventListener("change",e=>{selectedSession=e.target.value;render();});
 function openPlayer(name){selectedPlayer=name;render();if(name){selectTab("player");$("playerDetail").focus({preventScroll:true});window.scrollTo(0,0);}}
 $("player").addEventListener("change",e=>openPlayer(e.target.value));
+$("compareFirst").addEventListener("change",e=>{compareFirst=e.target.value;renderComparison();});
+$("compareSecond").addEventListener("change",e=>{compareSecond=e.target.value;renderComparison();});
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("closePlayerDetail").addEventListener("click",()=>{selectTab("analysis");$("player").focus();});
 $("chartMetric").addEventListener("change",render);
@@ -370,15 +418,15 @@ $("playerHead").addEventListener("click",e=>{const button=e.target.closest("[dat
 for(const id of ["team","manageTeam"])$(id).addEventListener("change",e=>{teamIndex=Number(e.target.value);seasonIndex=0;setScope();render();});
 for(const id of ["season","manageSeason"])$(id).addEventListener("change",e=>{seasonIndex=Number(e.target.value);setScope();render();});
 function selectTab(name,focus=false){
-  for(const key of ["analysis","management","player"]){
+  for(const key of ["analysis","management","player","compare"]){
     const active=key===name,tab=$(key+"Tab");
     tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;$(key+"Panel").hidden=!active;
     if(active&&focus)tab.focus();
   }
 }
-for(const key of ["analysis","management","player"]){
+for(const key of ["analysis","management","player","compare"]){
   $(key+"Tab").addEventListener("click",()=>selectTab(key));
-  $(key+"Tab").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const available=["analysis","management","player"].filter(k=>!$(k+"Tab").disabled),index=available.indexOf(key);selectTab(e.key==="Home"?available[0]:e.key==="End"?available.at(-1):available[(index+(e.key==="ArrowRight"?1:-1)+available.length)%available.length],true);}});
+  $(key+"Tab").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const available=["analysis","management","player","compare"].filter(k=>!$(k+"Tab").disabled),index=available.indexOf(key);selectTab(e.key==="Home"?available[0]:e.key==="End"?available.at(-1):available[(index+(e.key==="ArrowRight"?1:-1)+available.length)%available.length],true);}});
 }
 $("createTeam").addEventListener("click",()=>{
   const name=$("newTeam").value.trim();if(!name){setMessage("Introduce un nombre de equipo.",true);return;}
