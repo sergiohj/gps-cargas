@@ -205,6 +205,19 @@ function persist(data){
   try {localStorage.setItem(STORAGE,JSON.stringify(data));return true;}
   catch(e){setMessage("No se pudieron guardar los cambios en el navegador; revisa el espacio o los permisos.",true);return false;}
 }
+function ensureDefaultOrganization(){
+  if(saveBlocked)return;
+  const defaultTeam="R. Majadahonda Cadete A", defaultSeason="2026/2027";
+  const matches=(a,b)=>a.trim().toLocaleLowerCase("es")===b.toLocaleLowerCase("es");
+  const next=structuredClone(organization);
+  let t=next.teams.findIndex(item=>matches(item.name,defaultTeam)), changed=false;
+  if(t<0){t=next.teams.length;next.teams.push({name:defaultTeam,seasons:[]});changed=true;}
+  let s=next.teams[t].seasons.findIndex(item=>matches(item.name,defaultSeason));
+  if(s<0){s=next.teams[t].seasons.length;next.teams[t].seasons.push({name:defaultSeason,files:[]});changed=true;}
+  if(changed&&!persist(next))return;
+  if(changed)organization=next;
+  teamIndex=t;seasonIndex=s;
+}
 function setScope(){
   sessions=(season()?.files??[]).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));
   selectedPlayer="";selectedSession="";calendarDay="";
@@ -361,6 +374,7 @@ $("files").addEventListener("change",async e=>{
   const next=structuredClone(organization);next.teams[teamIndex].seasons[seasonIndex].files.push(...incoming.map(s=>({name:s.name,csv:s.csv})));if(!persist(next))return;
   organization=next;sessions=(season().files).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));const latest=incoming.sort((a,b)=>a.date.localeCompare(b.date)).at(-1);selectedSession=latest.id;calendarMonth=latest.date.slice(0,7);calendarDay=latest.date;setMessage(`${incoming.length} ${incoming.length===1?"sesión importada y guardada":"sesiones importadas y guardadas"} en esta temporada.`);render();
 });
+ensureDefaultOrganization();
 setScope();
 render();
 </script>
