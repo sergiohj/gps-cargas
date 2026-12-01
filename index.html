@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS · Panel de carga</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px}button,input,select{font:inherit}button,select,input{border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-surface);color:var(--cp-text);padding:10px 12px}button{cursor:pointer}button:hover{border-color:var(--cp-accent)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}h2{font-size:18px;letter-spacing:-.02em}h3{font-size:14px}.shell{max-width:1450px;margin:auto;padding:28px 32px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--cp-border);padding-bottom:20px}.brand{display:flex;gap:12px;align-items:center;font-weight:700;letter-spacing:.04em}.brand-icon{background:var(--cp-accent);color:var(--cp-accent-fg);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px}.tag,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--cp-text-muted)}.hero{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:32px 0 22px}.hero p{margin-top:8px;color:var(--cp-text-muted)}.primary{background:var(--cp-accent);border-color:var(--cp-accent);color:var(--cp-accent-fg);font-weight:600}.primary:hover{background:var(--cp-accent-hover)}.filters{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1}.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cp-text-muted)}.field select,.field input{width:100%;min-height:40px}.periods{display:flex;gap:4px;flex-wrap:wrap}.periods button{padding:9px 13px}.periods button.active{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent);font-weight:700}.summary-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--cp-text-muted);font-size:12px;margin:15px 2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:19px}.metric .label{font-size:12px;color:var(--cp-text-muted);font-weight:600}.metric .value{font-size:29px;font-weight:700;letter-spacing:-.04em;margin:12px 0 4px}.metric .sub,.muted{font-size:12px;color:var(--cp-text-muted);line-height:1.5}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}.card-head{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:18px}.card-head p{margin-top:5px}.chart{display:flex;flex-direction:column;gap:16px;min-height:130px;justify-content:center}.chart-row{display:grid;grid-template-columns:94px 1fr 85px;gap:12px;align-items:center;font-size:12px}.bar-track{height:12px;background:var(--cp-surface-soft);border-radius:8px;overflow:hidden}.bar{height:100%;background:var(--cp-accent);border-radius:8px}.alert{background:var(--cp-accent-soft);border:1px solid var(--cp-border);border-radius:10px;padding:13px;margin-top:8px}.alert p{margin-top:4px;line-height:1.5;color:var(--cp-text-muted);font-size:12px}.notice{border:1px solid var(--cp-border);padding:12px 14px;background:var(--cp-surface-soft);border-radius:0 10px 10px 0;line-height:1.5;color:var(--cp-text-muted)}.table-card{margin-top:14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cp-text-muted);padding:11px;border-bottom:1px solid var(--cp-border)}td{text-align:right;padding:13px 11px;border-bottom:1px solid var(--cp-border);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--cp-surface-soft)}.player-name{font-weight:600}.foot{margin-top:18px;color:var(--cp-text-muted);font-size:12px;line-height:1.6}.message{margin-top:14px;min-height:20px;color:var(--cp-text-muted)}.message.error{color:var(--cp-danger)}.empty{text-align:center;padding:26px;color:var(--cp-text-muted)}.separator{height:1px;background:var(--cp-border);margin:14px 0}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.shell{padding:20px}.hero{align-items:start;flex-direction:column}}@media(max-width:500px){.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:14px}.metric .value{font-size:23px}.top .tag{display:none}.chart-row{grid-template-columns:76px 1fr 66px}}
+.notice{border-left:0;border:1px solid var(--cp-border);border-radius:10px}
+.organizer{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}.organizer .field{min-width:180px}.create-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.create-row input{min-width:150px;flex:1}.create-row button{white-space:nowrap}.calendar-card{margin-top:14px}.calendar-header{display:flex;align-items:center;gap:8px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-day,.calendar-weekday{min-width:0;text-align:center}.calendar-weekday{padding:8px 0;color:var(--cp-text-muted);font-size:11px;font-weight:700}.calendar-day{min-height:58px;padding:8px;border:1px solid var(--cp-border);border-radius:10px}.calendar-day.has-session{background:var(--cp-accent-soft);color:var(--cp-accent);font-weight:700}.calendar-day.selected{border:2px solid var(--cp-accent)}.calendar-day span{display:block;font-size:10px;margin-top:3px}.calendar-empty{min-height:58px}.calendar-detail{margin-top:12px}.calendar-session{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--cp-border);padding:10px 0}.calendar-session button{padding:6px 10px}.setup{margin-bottom:14px}.setup p{margin-top:5px}
+@media(max-width:500px){.calendar-day{min-height:45px;padding:5px 2px}.calendar-day span{font-size:9px}}
+.nav-tabs{display:flex;gap:8px;margin:20px 0}.nav-tabs button[aria-selected="true"]{background:var(--cp-accent-soft);color:var(--cp-accent);border-color:var(--cp-accent);font-weight:700}.analysis-filters{margin-top:20px}.table-filter{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}.table-filter .field{min-width:120px}.sort-button{border:0;background:transparent;color:inherit;padding:0;text-transform:inherit;font-weight:inherit;letter-spacing:inherit;text-align:inherit}.sort-button:hover{color:var(--cp-accent)}.sort-indicator{color:var(--cp-accent)}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top"><div class="brand"><span class="brand-icon">◒</span><span>GPS <span style="color:var(--cp-text-muted)">/</span> CARGA</span></div><span class="tag">Análisis de rendimiento · Fútbol</span></header>
+  <nav class="nav-tabs" role="tablist" aria-label="Secciones"><button id="analysisTab" role="tab" aria-selected="true" aria-controls="analysisPanel">Análisis</button><button id="managementTab" role="tab" aria-selected="false" aria-controls="managementPanel" tabindex="-1">Equipos y temporadas</button></nav>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+  <section id="managementPanel" role="tabpanel" aria-labelledby="managementTab" hidden>
+  <section class="hero"><div><div class="eyebrow">Organización deportiva</div><h1>Equipos y temporadas</h1><p>Crea equipos y organiza sus temporadas desde aquí.</p></div></section>
+  <section class="card setup" aria-label="Equipos y temporadas">
+    <div class="card-head"><div><h2>Organización deportiva</h2><p class="muted">Cada temporada pertenece a un equipo y conserva sus propias sesiones.</p></div></div>
+    <div class="organizer"><div class="field"><label for="manageTeam">Equipo</label><select id="manageTeam"></select></div><div class="field"><label for="manageSeason">Temporada</label><select id="manageSeason"></select></div></div>
+    <div class="organizer"><div class="field"><label for="newTeam">Crear equipo</label><div class="create-row"><input id="newTeam" maxlength="80" placeholder="Nombre del equipo"><button id="createTeam">Crear equipo</button></div></div><div class="field"><label for="newSeason">Crear temporada en el equipo seleccionado</label><div class="create-row"><input id="newSeason" maxlength="80" placeholder="Ej. 2026/27"><button id="createSeason">Crear temporada</button></div></div></div>
+  </section>
+  </section>
+  <section id="analysisPanel" role="tabpanel" aria-labelledby="analysisTab">
+  <section class="hero"><div><div class="eyebrow">Centro de rendimiento</div><h1>Tu equipo, en perspectiva.</h1><p>Del dato de cada sesión a decisiones de entrenamiento más informadas.</p></div><button class="primary" id="importButton">+ Importar sesiones CSV</button><input class="sr" id="files" type="file" accept=".csv,text/csv" multiple></section>
+  <div id="gettingStarted" class="notice" hidden>Para empezar, abre la pestaña <strong>Equipos y temporadas</strong>, crea un equipo y una temporada y después importa tus CSV. Los datos se guardan solo en este navegador.</div>
+  <section class="card calendar-card">
+    <div class="card-head"><div><h2>Calendario de sesiones</h2><p class="muted">Selecciona un día para consultar sus archivos. Importa CSV con fecha en el nombre: DD-MM-AAAA.</p></div><div class="calendar-header"><button id="prevMonth" aria-label="Mes anterior">‹</button><strong id="monthLabel"></strong><button id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
+    <div class="calendar-grid" id="calendar"></div><div class="calendar-detail" id="calendarDetail"></div>
+  </section>
+  <section class="grid" id="metrics" aria-label="Indicadores principales"></section>
+  <section class="layout">
+    <article class="card"><div class="card-head"><div><h2>Evolución por sesión</h2><p class="muted">Media por jugador participante, o valor individual si filtras.</p></div><select id="chartMetric" aria-label="Métrica del gráfico"><option value="total_distance">Distancia total</option><option value="hsr">HSR</option><option value="sprints">Sprints</option><option value="hmld">HMLD</option><option value="num_acc_expl">Aceleraciones</option><option value="num_dec_expl">Deceleraciones</option></select></div><div id="chart" class="chart"></div></article>
+    <article class="card"><div class="card-head"><div><h2>Señales a revisar</h2><p class="muted">Comparación individual con sesiones previas.</p></div><span class="eyebrow" id="alertCount"></span></div><div id="alerts"></div></article>
+  </section>
+  <section class="filters analysis-filters" aria-label="Filtros del análisis">
+    <div class="field"><label for="team">Equipo</label><select id="team"></select></div>
+    <div class="field"><label for="season">Temporada</label><select id="season"></select></div>
+    <div class="field" style="flex:2"><label>Periodo</label><div class="periods" id="periods"><button data-period="session" class="active">Sesión</button><button data-period="7">7 días</button><button data-period="15">15 días</button><button data-period="30">30 días</button><button data-period="all">Todo</button></div></div>
+    <div class="field"><label for="session">Sesión de referencia</label><select id="session"></select></div>
+    <div class="field"><label for="player">Jugador</label><select id="player"></select></div>
+  </section>
+  <div class="summary-line"><span id="range"></span><span id="scope"></span></div>
+  <section class="card table-card"><div class="card-head"><div><h2>Detalle de jugadores</h2><p class="muted">Acumulados en el periodo; intensidad y máximos no se suman. Pulsa una columna para ordenar.</p></div></div>
+    <div class="table-filter" aria-label="Filtrar valores del detalle">
+      <div class="field"><label for="valueMetric">Filtrar detalle por</label><select id="valueMetric"><option value="distance">Distancia (m)</option><option value="sessions">Sesiones</option><option value="hsr">HSR (m)*</option><option value="sprints">Sprints</option><option value="hmld">HMLD*</option><option value="acc">Aceleraciones</option><option value="dec">Deceleraciones</option><option value="minute">m/min medio*</option><option value="speed">Vel. máx.*</option></select></div>
+      <div class="field"><label for="valueMin">Mínimo incluido</label><input id="valueMin" type="number" step="any" placeholder="Sin mínimo"></div>
+      <div class="field"><label for="valueMax">Máximo incluido</label><input id="valueMax" type="number" step="any" placeholder="Sin máximo"></div>
+      <button id="clearValues">Limpiar valores</button>
+    </div><p class="muted" id="valueStatus" aria-live="polite">El filtro de valores solo afecta a esta tabla.</p>
+    <div class="table-wrap"><table><thead id="playerHead"></thead><tbody id="players"></tbody></table></div></section>
+  <section class="card table-card"><details><summary><strong>Todos los datos originales por jugador y sesión</strong></summary><p class="muted" style="margin:12px 0">Columnas originales de la exportación, sin sumar ni interpretar sus unidades.</p><div class="table-wrap"><table><thead id="rawHead"></thead><tbody id="rawRows"></tbody></table></div></details></section>
+  <p class="foot">* Nombres y unidades según la exportación; confirma con tu proveedor los umbrales de velocidad, HMLD, tiempo y las unidades antes de interpretar los datos. El m/min es la media simple de los valores por sesión, no una media ponderada. La velocidad máxima es el máximo registrado. Las alertas son orientativas, no diagnósticos ni predicciones de lesión: contrasta minutos reales, rol, planificación, percepción de esfuerzo y contexto clínico. Los datos se guardan únicamente en este navegador y dispositivo; borrar los datos del navegador los elimina. No se envían a ningún servidor.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const examples = [];
+const STORAGE = "gps-carga-organization-v2";
+const required = ["dorsal","player","total_distance","minute_distance","hsr","sprints","num_acc_expl","num_dec_expl","hmld","max_speed"];
+const rawFields = ["total_distance","minute_distance","hsr","hsr_time","sprints","distance_vrange6","num_acc_expl","num_dec_expl","hmld","hmld_count","hmld_relative","hmld_time","average_speed","player_load","effective_time","max_speed","max_acc","active_time"];
+const metricLabels = {total_distance:"Distancia total",hsr:"HSR",sprints:"Sprints",hmld:"HMLD",num_acc_expl:"Aceleraciones",num_dec_expl:"Deceleraciones"};
+const metricUnits = {total_distance:"m",hsr:"m*",sprints:"",hmld:"",num_acc_expl:"",num_dec_expl:""};
+const playerColumns = [["name","Jugador"],["sessions","Sesiones"],["distance","Distancia (m)"],["hsr","HSR (m)*"],["sprints","Sprints"],["hmld","HMLD*"],["acc","Acel."],["dec","Decel."],["minute","m/min medio*"],["speed","Vel. máx.*"]];
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n, decimals=0) => n == null || !Number.isFinite(n) ? "—" : new Intl.NumberFormat("es-ES",{maximumFractionDigits:decimals,minimumFractionDigits:decimals}).format(n);
+const displayDate = iso => {const [y,m,d]=iso.split("-");return `${d}/${m}/${y}`;};
+function isoDate(raw) {
+  const m=raw.match(/(?:^|[^0-9])(\d{2})[-_](\d{2})[-_](\d{4})(?!\d)/);
+  if(!m) return null;
+  const [,d,mo,y]=m, dt=new Date(Date.UTC(+y,+mo-1,+d));
+  return dt.getUTCFullYear()===+y && dt.getUTCMonth()===+mo-1 && dt.getUTCDate()===+d ? `${y}-${mo}-${d}` : null;
+}
+function rowsOfCSV(text) {
+  const rows=[]; let row=[],field="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){if(c==='"' && text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}
+    else if(c==='"' && field==="")quoted=true;
+    else if(c===";"){row.push(field);field="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field="";}
+    else field+=c;
+  }
+  if(quoted)throw Error("Hay una comilla sin cerrar.");
+  if(field!==""||row.length){row.push(field);if(row.some(v=>v.trim()))rows.push(row);}
+  return rows;
+}
+function number(raw) {
+  const value=String(raw).trim();
+  if(!value) return null;
+  if(!/^-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(value))throw Error(`Número no válido: ${value}`);
+  return Number(value.replace(/\./g,"").replace(",","."));
+}
+function parseSession(name,text){
+  const date=isoDate(name); if(!date)throw Error("El nombre debe incluir una fecha válida DD-MM-AAAA o DD_MM_AAAA.");
+  const rows=rowsOfCSV(text), header=rows.shift()?.map(x=>x.trim().toLowerCase());
+  if(!header || required.some(k=>!header.includes(k)))throw Error("Faltan columnas requeridas o el archivo no usa punto y coma.");
+  if(new Set(header).size!==header.length)throw Error("Hay columnas duplicadas.");
+  const parsed=[],seen=new Set();
+  for(const [index,row] of rows.entries()){
+    const data=Object.fromEntries(header.map((h,i)=>[h,row[i]??""]));
+    if(!data.player.trim()&&!data.dorsal.trim())continue;
+    const player=data.player.trim(); if(!player)throw Error(`Falta el nombre en la fila ${index+2}.`);
+    const key=player.toLocaleLowerCase("es");if(seen.has(key))throw Error(`Jugador duplicado: ${player}.`);seen.add(key);
+    const out={player,dorsal:data.dorsal.trim()};
+    for(const k of rawFields){out[k]=number(data[k]??"");if(out[k]!=null && out[k]<0)throw Error(`Valor negativo en ${k}, fila ${index+2}.`);}
+    parsed.push(out);
+  }
+  if(!parsed.length)throw Error("No hay filas de jugadores.");
+  return {id:name, name, date, players:parsed};
+}
+function setMessage(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);}
+let saveBlocked=false;
+function load() {
+  const empty={teams:[]};
+  try {
+    const saved=localStorage.getItem(STORAGE);
+    if(!saved)return empty;
+    const data=JSON.parse(saved);
+    if(!Array.isArray(data.teams))throw Error("Formato incorrecto");
+    for(const team of data.teams){
+      if(typeof team.name!=="string"||!Array.isArray(team.seasons))throw Error("Equipo no válido");
+      for(const season of team.seasons){
+        if(typeof season.name!=="string"||!Array.isArray(season.files))throw Error("Temporada no válida");
+        season.files.forEach(f=>parseSession(f.name,f.csv));
+      }
+    }
+    return data;
+  } catch(e) {
+    saveBlocked=true;setMessage("No se pudieron leer los datos guardados o el almacenamiento está bloqueado. No se sobrescribirán los datos existentes.",true);return empty;
+  }
+}
+let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
+const team=()=>organization.teams[teamIndex];
+const season=()=>team()?.seasons[seasonIndex];
+function persist(data){
+  if(saveBlocked){setMessage("El almacenamiento está bloqueado o contiene datos no válidos; no se han guardado cambios.",true);return false;}
+  try {localStorage.setItem(STORAGE,JSON.stringify(data));return true;}
+  catch(e){setMessage("No se pudieron guardar los cambios en el navegador; revisa el espacio o los permisos.",true);return false;}
+}
+function setScope(){
+  sessions=(season()?.files??[]).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));
+  selectedPlayer="";selectedSession="";calendarDay="";
+  calendarMonth=sessions.length?sessions.map(s=>s.date).sort().at(-1).slice(0,7):new Date().toLocaleDateString("en-CA").slice(0,7);
+}
+function renderOrganization(){
+  const teams=organization.teams.map((t,i)=>`<option value="${i}">${escapeHTML(t.name)}</option>`).join("");
+  const seasons=(team()?.seasons??[]).map((s,i)=>`<option value="${i}">${escapeHTML(s.name)}</option>`).join("") || '<option value="">Sin temporadas</option>';
+  for(const id of ["team","manageTeam"]){$(id).innerHTML=teams;$(id).value=String(teamIndex);}
+  for(const id of ["season","manageSeason"]){$(id).innerHTML=seasons;if(season())$(id).value=String(seasonIndex);}
+  $("importButton").disabled=!season();
+  $("gettingStarted").hidden=Boolean(season());
+}
+function calendarRender(){
+  if(!/^\d{4}-\d{2}$/.test(calendarMonth))calendarMonth=new Date().toISOString().slice(0,7);
+  const [year,month]=calendarMonth.split("-").map(Number), first=new Date(Date.UTC(year,month-1,1)), total=new Date(Date.UTC(year,month,0)).getUTCDate();
+  $("monthLabel").textContent=new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric",timeZone:"UTC"}).format(first);
+  const offset=(first.getUTCDay()+6)%7;
+  let html=["L","M","X","J","V","S","D"].map(x=>`<div class="calendar-weekday">${x}</div>`).join("")+'<div class="calendar-empty"></div>'.repeat(offset);
+  for(let day=1;day<=total;day++){
+    const date=`${calendarMonth}-${String(day).padStart(2,"0")}`, count=sessions.filter(s=>s.date===date).length;
+    html+=`<button class="calendar-day${count?" has-session":""}${calendarDay===date?" selected":""}" data-date="${date}" aria-label="${displayDate(date)}, ${count} sesiones">${day}${count?`<span>${count} ${count===1?"sesión":"sesiones"}</span>`:""}</button>`;
+  }
+  $("calendar").innerHTML=html;
+  const daySessions=sessions.filter(s=>s.date===calendarDay);
+  $("calendarDetail").innerHTML=calendarDay?`<div class="calendar-session"><strong>${displayDate(calendarDay)}</strong><button data-import ${season()?"":"disabled"}>Importar CSV</button></div><p class="muted">La fecha se toma del nombre del CSV; no cambia al seleccionar un día.</p>${daySessions.length?daySessions.map(s=>`<div class="calendar-session"><span>${escapeHTML(s.name)} · ${s.players.length} jugadores</span><button data-session="${escapeHTML(s.id)}">Ver análisis</button></div>`).join(""):'<p class="muted" style="margin-top:8px">Sin sesiones en este día.</p>'}`:'<p class="muted">Selecciona un día del calendario.</p>';
+}
+function refreshOptions(){
+  sessions.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"es"));
+  if(!sessions.some(s=>s.id===selectedSession))selectedSession=sessions.at(-1)?.id??"";
+  $("session").innerHTML=sessions.map(s=>`<option value="${escapeHTML(s.id)}">${displayDate(s.date)} · ${escapeHTML(s.name.replace(/\.csv$/i,""))}</option>`).join("");
+  $("session").value=selectedSession;
+  const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
+  if(selectedPlayer&&!names.includes(selectedPlayer))selectedPlayer="";
+  $("player").innerHTML='<option value="">Todos los jugadores</option>'+names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
+  $("player").value=selectedPlayer;
+}
+function selectedSessions(){
+  const reference=sessions.find(s=>s.id===selectedSession);if(!reference)return [];
+  if(period==="session")return [reference];
+  if(period==="all")return sessions;
+  const end=Date.parse(reference.date+"T00:00:00Z"),start=end-(Number(period)-1)*86400000;
+  return sessions.filter(s=>{const d=Date.parse(s.date+"T00:00:00Z");return d>=start&&d<=end;});
+}
+const values = (rows,key)=>rows.map(r=>r[key]).filter(n=>n!=null);
+const sum = a=>a.reduce((x,y)=>x+y,0);
+const avg = a=>a.length?sum(a)/a.length:null;
+const median = a=>{const x=[...a].sort((a,b)=>a-b),mid=Math.floor(x.length/2);return x.length%2?x[mid]:(x[mid-1]+x[mid])/2;};
+function render(){
+  renderOrganization();refreshOptions();calendarRender();const selected=selectedSessions();
+  const pairs=selected.flatMap(s=>s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer).map(p=>({session:s,...p})));
+  const names=[...new Set(pairs.map(p=>p.player))];
+  const dates=selected.map(s=>s.date).sort();
+  $("range").textContent=dates.length?`${displayDate(dates[0])} — ${displayDate(dates.at(-1))} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`:"Sin sesiones en el periodo";
+  const reference=sessions.find(s=>s.id===selectedSession);
+  $("scope").textContent=`${names.length} ${names.length===1?"jugador":"jugadores"} · ${pairs.length} registros${reference?" · fecha de referencia: "+displayDate(reference.date):""}`;
+  const stat=(label,value,sub)=>`<article class="card metric"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></article>`;
+  const total=values(pairs,"total_distance"),hsr=values(pairs,"hsr"),spr=values(pairs,"sprints"),acc=values(pairs,"num_acc_expl");
+  $("metrics").innerHTML=stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} <small>m</small>`,"Suma de registros seleccionados")+stat("Distancia HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} <small>m*</small>`,"Alta velocidad según exportación")+stat("Sprints acumulados",fmt(spr.length?sum(spr):null),"Suma de esfuerzos registrados")+stat("Aceleraciones explosivas",fmt(acc.length?sum(acc):null),"Suma de registros seleccionados");
+  const key=$("chartMetric").value;
+  const data=selected.map(s=>({s,value:avg(values(s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer),key))})).filter(x=>x.value!==null);
+  const max=Math.max(0,...data.map(x=>x.value));
+  $("chart").innerHTML=data.length?data.map(({s,value})=>`<div class="chart-row"><span title="${escapeHTML(s.name)}">${displayDate(s.date)}</span><div class="bar-track"><div class="bar" style="width:${max>0?Math.max(0,value/max*100):0}%"></div></div><strong>${fmt(value,key==="sprints"?1:0)} ${metricUnits[key]}</strong></div>`).join(""):'<div class="empty">No hay datos disponibles para este filtro.</div>';
+  renderAlerts(selected,pairs);
+  const playerRows=names.map(name=>{
+    const rows=pairs.filter(p=>p.player===name),calc=k=>{const v=values(rows,k);return v.length?sum(v):null;},speed=values(rows,"max_speed");
+    return {name,sessions:rows.length,distance:calc("total_distance"),hsr:calc("hsr"),sprints:calc("sprints"),hmld:calc("hmld"),acc:calc("num_acc_expl"),dec:calc("num_dec_expl"),minute:avg(values(rows,"minute_distance")),speed:speed.length?Math.max(...speed):null};
+  });
+  const minInput=$("valueMin"),maxInput=$("valueMax"),minValue=minInput.value===""?null:Number(minInput.value),maxValue=maxInput.value===""?null:Number(maxInput.value);
+  const invalid=minInput.validity.badInput||maxInput.validity.badInput||(minValue!==null&&maxValue!==null&&minValue>maxValue);
+  const rangeKey=$("valueMetric").value, hasRange=minValue!==null||maxValue!==null;
+  const visible=invalid?[]:playerRows.filter(row=>!hasRange||(row[rangeKey]!==null&&(minValue===null||row[rangeKey]>=minValue)&&(maxValue===null||row[rangeKey]<=maxValue)));
+  visible.sort((a,b)=>{
+    const x=a[sortKey],y=b[sortKey];if(x===null||y===null)return x===y?0:x===null?1:-1;
+    const result=typeof x==="string"?x.localeCompare(y,"es"):x-y;
+    return (sortDirection==="asc"?result:-result)||a.name.localeCompare(b.name,"es");
+  });
+  $("valueStatus").textContent=invalid?"Introduce límites numéricos válidos y un mínimo que no supere el máximo.":`El filtro de valores solo afecta a esta tabla · ${visible.length} de ${playerRows.length} jugadores.`;
+  $("valueStatus").style.color=invalid?"var(--cp-danger)":"";
+  $("playerHead").innerHTML=`<tr>${playerColumns.map(([key,label])=>`<th scope="col"${key===sortKey?` aria-sort="${sortDirection==="asc"?"ascending":"descending"}"`:""}><button class="sort-button" data-sort="${key}">${label} <span class="sort-indicator" aria-hidden="true">${key===sortKey?(sortDirection==="asc"?"↑":"↓"):""}</span></button></th>`).join("")}</tr>`;
+  $("players").innerHTML=visible.length?visible.map(row=>`<tr><td class="player-name">${escapeHTML(row.name)}</td>${playerColumns.slice(1).map(([key])=>`<td>${fmt(row[key],key==="minute"||key==="speed"?1:0)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="10" class="empty">${invalid?"Corrige los límites para ver el detalle.":"No hay jugadores para estos filtros."}</td></tr>`;
+  $("rawHead").innerHTML=`<tr><th>Sesión</th><th>Jugador</th><th>Dorsal</th>${rawFields.map(k=>`<th>${escapeHTML(k)}</th>`).join("")}</tr>`;
+  $("rawRows").innerHTML=pairs.length?pairs.map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${escapeHTML(p.player)}</td><td>${escapeHTML(p.dorsal)}</td>${rawFields.map(k=>`<td>${fmt(p[k],3)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${rawFields.length+3}" class="empty">Sin datos.</td></tr>`;
+}
+function renderAlerts(selected,pairs){
+  const alerts=[];let eligible=0;
+  for(const p of pairs){
+    const previous=sessions.filter(s=>s.date<p.session.date).sort((a,b)=>b.date.localeCompare(a.date)||b.name.localeCompare(a.name,"es")).flatMap(s=>s.players.filter(x=>x.player===p.player).map(x=>({date:s.date,...x}))).slice(0,5);
+    for(const key of ["total_distance","hsr","sprints"]){
+      const base=values(previous,key);
+      if(base.length<3||p[key]==null)continue;
+      const med=median(base);if(med<=0)continue;eligible++;
+      const delta=(p[key]-med)/med;
+      if(Math.abs(delta)>=0.5)alerts.push({p,key,med,delta,n:base.length});
+    }
+  }
+  alerts.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+  $("alertCount").textContent=`${alerts.length} señales`;
+  const info='<div class="notice">Se señala una variación ≥50 % respecto a la mediana de hasta 5 sesiones anteriores del mismo jugador (mínimo 3 valores y mediana &gt; 0). No se comparan sesiones del mismo día. El umbral es exploratorio, no clínico.</div>';
+  if(!eligible){$("alerts").innerHTML=info+'<p class="muted" style="margin-top:12px">Historial insuficiente para calcular señales fiables. Importa más sesiones anteriores.</p>';return;}
+  $("alerts").innerHTML=info+(alerts.length?alerts.map(a=>`<div class="alert"><strong>${escapeHTML(a.p.player)} · ${escapeHTML(metricLabels[a.key])}</strong><p>${displayDate(a.p.session.date)}: ${fmt(a.p[a.key],1)} frente a mediana ${fmt(a.med,1)} (${a.delta>0?"+":""}${fmt(a.delta*100,0)} %, ${a.n} sesiones previas). Revisar contexto y duración.</p></div>`).join(""):'<p class="muted" style="margin-top:12px">Sin señales con este criterio entre los registros con historial suficiente.</p>');
+}
+$("periods").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(!b)return;period=b.dataset.period;document.querySelectorAll("#periods button").forEach(x=>x.classList.toggle("active",x===b));render();});
+$("session").addEventListener("change",e=>{selectedSession=e.target.value;render();});
+$("player").addEventListener("change",e=>{selectedPlayer=e.target.value;render();});
+$("chartMetric").addEventListener("change",render);
+$("valueMetric").addEventListener("change",render);
+for(const id of ["valueMin","valueMax"])$(id).addEventListener("input",render);
+$("clearValues").addEventListener("click",()=>{$("valueMin").value="";$("valueMax").value="";render();});
+$("playerHead").addEventListener("click",e=>{const button=e.target.closest("[data-sort]");if(!button)return;const key=button.dataset.sort;sortDirection=key===sortKey?(sortDirection==="asc"?"desc":"asc"):(key==="name"?"asc":"desc");sortKey=key;render();$(`playerHead`).querySelector(`[data-sort="${key}"]`).focus();});
+for(const id of ["team","manageTeam"])$(id).addEventListener("change",e=>{teamIndex=Number(e.target.value);seasonIndex=0;setScope();render();});
+for(const id of ["season","manageSeason"])$(id).addEventListener("change",e=>{seasonIndex=Number(e.target.value);setScope();render();});
+function selectTab(name,focus=false){
+  for(const key of ["analysis","management"]){
+    const active=key===name,tab=$(key+"Tab");
+    tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;$(key+"Panel").hidden=!active;
+    if(active&&focus)tab.focus();
+  }
+}
+for(const key of ["analysis","management"]){
+  $(key+"Tab").addEventListener("click",()=>selectTab(key));
+  $(key+"Tab").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();selectTab(e.key==="Home"?"analysis":e.key==="End"?"management":key==="analysis"?"management":"analysis",true);}});
+}
+$("createTeam").addEventListener("click",()=>{
+  const name=$("newTeam").value.trim();if(!name){setMessage("Introduce un nombre de equipo.",true);return;}
+  if(organization.teams.some(t=>t.name.toLocaleLowerCase("es")===name.toLocaleLowerCase("es"))){setMessage("Ya existe un equipo con ese nombre.",true);return;}
+  const next=structuredClone(organization);next.teams.push({name,seasons:[]});if(!persist(next))return;
+  organization=next;teamIndex=next.teams.length-1;seasonIndex=0;$("newTeam").value="";setScope();setMessage("Equipo creado. Añade una temporada para importar sesiones.");render();
+});
+$("createSeason").addEventListener("click",()=>{
+  const name=$("newSeason").value.trim();if(!name){setMessage("Introduce un nombre de temporada.",true);return;}
+  if(!team()){setMessage("Crea o selecciona primero un equipo.",true);return;}
+  if(team().seasons.some(s=>s.name.toLocaleLowerCase("es")===name.toLocaleLowerCase("es"))){setMessage("Ya existe una temporada con ese nombre en este equipo.",true);return;}
+  const next=structuredClone(organization);next.teams[teamIndex].seasons.push({name,files:[]});if(!persist(next))return;
+  organization=next;seasonIndex=team().seasons.length-1;$("newSeason").value="";setScope();setMessage("Temporada creada. Ya puedes importar sesiones.");render();
+});
+$("prevMonth").addEventListener("click",()=>shiftMonth(-1));
+$("nextMonth").addEventListener("click",()=>shiftMonth(1));
+function shiftMonth(delta){const [y,m]=calendarMonth.split("-").map(Number),date=new Date(Date.UTC(y,m-1+delta,1));calendarMonth=date.toISOString().slice(0,7);calendarDay="";calendarRender();}
+$("calendar").addEventListener("click",e=>{const button=e.target.closest("[data-date]");if(!button)return;calendarDay=button.dataset.date;calendarRender();});
+$("calendarDetail").addEventListener("click",e=>{if(e.target.closest("[data-import]")){$("files").click();return;}const button=e.target.closest("[data-session]");if(!button)return;selectedSession=button.dataset.session;period="session";document.querySelectorAll("#periods button").forEach(x=>x.classList.toggle("active",x.dataset.period==="session"));render();});
+$("importButton").addEventListener("click",()=>$("files").click());
+$("files").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;
+  const importTeam=teamIndex,importSeason=seasonIndex;
+  const incoming=[],errors=[];
+  for(const file of files){try{const csv=await file.text(),s=parseSession(file.name,csv);s.csv=csv;incoming.push(s);}catch(err){errors.push(`${file.name}: ${err.message}`);}}
+  if(importTeam!==teamIndex||importSeason!==seasonIndex){setMessage("Has cambiado de equipo o temporada durante la importación. Vuelve a seleccionar los archivos.",true);return;}
+  if(errors.length){setMessage(`No se importó ningún archivo. ${errors.join(" · ")}`,true);return;}
+  if(new Set(incoming.map(s=>s.id)).size!==incoming.length){setMessage("No se importó ningún archivo: hay nombres duplicados en la selección.",true);return;}
+  const current=new Set(sessions.map(s=>s.id));const duplicates=incoming.filter(s=>current.has(s.id));
+  if(duplicates.length){setMessage(`No se importó ningún archivo: ya existe ${duplicates.map(s=>s.name).join(", ")}.`,true);return;}
+  if(!season()){setMessage("Selecciona una temporada antes de importar.",true);return;}
+  const next=structuredClone(organization);next.teams[teamIndex].seasons[seasonIndex].files.push(...incoming.map(s=>({name:s.name,csv:s.csv})));if(!persist(next))return;
+  organization=next;sessions=(season().files).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));const latest=incoming.sort((a,b)=>a.date.localeCompare(b.date)).at(-1);selectedSession=latest.id;calendarMonth=latest.date.slice(0,7);calendarDay=latest.date;setMessage(`${incoming.length} ${incoming.length===1?"sesión importada y guardada":"sesiones importadas y guardadas"} en esta temporada.`);render();
+});
+setScope();
+render();
+</script>
+</body>
+</html>
