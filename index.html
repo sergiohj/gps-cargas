@@ -96,7 +96,12 @@ html[data-theme="dark"] {
     <div class="card-head"><div><h2>Calendario de sesiones</h2><p class="muted">Selecciona un día para consultar sus archivos. Importa CSV con fecha en el nombre: DD-MM-AAAA.</p></div><div class="calendar-header"><button id="prevMonth" aria-label="Mes anterior">‹</button><strong id="monthLabel"></strong><button id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
     <div class="calendar-grid" id="calendar"></div><div class="calendar-detail" id="calendarDetail"></div>
   </section>
-  <section class="grid" id="metrics" aria-label="Indicadores principales"></section>
+  <section aria-labelledby="metricsTitle">
+    <h2 id="metricsTitle" style="margin-top:20px">Resumen de carga</h2>
+    <div class="compare-controls"><div class="field"><label for="metricsMode">Acumular</label><select id="metricsMode"><option value="session">Todos los jugadores de la sesión</option><option value="filters">Periodo y jugadores filtrados del análisis</option></select></div><div class="field"><label for="metricsSession">Sesión seleccionada</label><select id="metricsSession"></select></div></div>
+    <p class="muted" id="metricsScope" aria-live="polite" style="margin-bottom:12px"></p>
+    <div class="grid" id="metrics" aria-label="Indicadores principales"></div>
+  </section>
   <section class="layout">
     <article class="card"><div class="card-head"><div><h2>Evolución por sesión</h2><p class="muted">Media por jugador participante, o valor individual si filtras.</p></div><select id="chartMetric" aria-label="Métrica del gráfico"><option value="total_distance">Distancia total</option><option value="hsr">HSR</option><option value="sprints">Sprints</option><option value="hmld">HMLD</option><option value="num_acc_expl">Aceleraciones</option><option value="num_dec_expl">Deceleraciones</option></select></div><div id="chart" class="chart"></div></article>
     <article class="card"><div class="card-head"><div><h2>Señales a revisar</h2><p class="muted">Comparación individual con sesiones previas.</p></div><span class="eyebrow" id="alertCount"></span></div><div id="alerts"></div></article>
@@ -312,8 +317,15 @@ function render(){
   $("range").textContent=dates.length?`${displayDate(dates[0])} — ${displayDate(dates.at(-1))} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`:"Sin sesiones en el periodo";
   const reference=sessions.find(s=>s.id===selectedSession);
   $("scope").textContent=`${names.length} ${names.length===1?"jugador":"jugadores"} · ${pairs.length} registros${reference?" · fecha de referencia: "+displayDate(reference.date):""}`;
+  $("metricsSession").innerHTML=$("session").innerHTML||'<option value="">Sin sesiones</option>';
+  $("metricsSession").value=selectedSession;
+  const sessionTotals=$("metricsMode").value==="session";
+  $("metricsSession").disabled=!sessions.length||!sessionTotals;
+  const metricRows=sessionTotals?(reference?.players??[]):pairs;
+  const metricNames=new Set(metricRows.map(p=>p.player));
+  $("metricsScope").textContent=sessionTotals?(reference?`${displayDate(reference.date)} · ${reference.name} · ${metricNames.size} jugadores · Suma de todos los jugadores de esta sesión, sin aplicar el filtro de jugador ni de periodo.`:"Selecciona o importa una sesión para ver el acumulado del equipo."):`${$("range").textContent} · ${metricNames.size} jugadores · ${selectedPlayer||"Todos los jugadores"} · Según los filtros del análisis.`;
   const stat=(label,value,sub)=>`<article class="card metric"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></article>`;
-  const total=values(pairs,"total_distance"),hsr=values(pairs,"hsr"),spr=values(pairs,"sprints"),acc=values(pairs,"num_acc_expl");
+  const total=values(metricRows,"total_distance"),hsr=values(metricRows,"hsr"),spr=values(metricRows,"sprints"),acc=values(metricRows,"num_acc_expl");
   $("metrics").innerHTML=stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} <small>m</small>`,"Suma de registros seleccionados")+stat("Distancia HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} <small>m*</small>`,"Alta velocidad según exportación")+stat("Sprints acumulados",fmt(spr.length?sum(spr):null),"Suma de esfuerzos registrados")+stat("Aceleraciones explosivas",fmt(acc.length?sum(acc):null),"Suma de registros seleccionados");
   const key=$("chartMetric").value;
   const data=selected.map(s=>({s,value:avg(values(s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer),key))})).filter(x=>x.value!==null);
@@ -419,6 +431,8 @@ function renderAlerts(selected,pairs){
 }
 $("periods").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(!b)return;period=b.dataset.period;document.querySelectorAll("#periods button").forEach(x=>x.classList.toggle("active",x===b));render();});
 $("session").addEventListener("change",e=>{selectedSession=e.target.value;render();});
+$("metricsSession").addEventListener("change",e=>{selectedSession=e.target.value;render();});
+$("metricsMode").addEventListener("change",render);
 function openPlayer(name){selectedPlayer=name;render();if(name){selectTab("player");$("playerDetail").focus({preventScroll:true});window.scrollTo(0,0);}}
 $("player").addEventListener("change",e=>openPlayer(e.target.value));
 $("compareFirst").addEventListener("change",e=>{compareFirst=e.target.value;renderComparison();});
