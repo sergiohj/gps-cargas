@@ -97,8 +97,8 @@ html[data-theme="dark"] {
     <div class="calendar-grid" id="calendar"></div><div class="calendar-detail" id="calendarDetail"></div>
   </section>
   <section aria-labelledby="metricsTitle">
-    <h2 id="metricsTitle" style="margin-top:20px">Resumen de carga</h2>
-    <div class="compare-controls"><div class="field"><label for="metricsMode">Acumular</label><select id="metricsMode"><option value="session">Todos los jugadores de la sesión</option><option value="filters">Periodo y jugadores filtrados del análisis</option></select></div><div class="field"><label for="metricsSession">Sesión seleccionada</label><select id="metricsSession"></select></div></div>
+    <h2 id="metricsTitle" style="margin-top:20px">Acumulado de la sesión seleccionada</h2>
+    <div class="compare-controls"><div class="field"><label for="metricsMode">Tipo de acumulado</label><select id="metricsMode"><option value="session">Acumulado de la sesión seleccionada</option><option value="all">Acumulado de todas las sesiones de la temporada</option><option value="filters">Acumulado según los filtros del análisis</option></select></div><div class="field"><label for="metricsSession">Sesión seleccionada</label><select id="metricsSession"></select></div></div>
     <p class="muted" id="metricsScope" aria-live="polite" style="margin-bottom:12px"></p>
     <div class="grid" id="metrics" aria-label="Indicadores principales"></div>
   </section>
@@ -319,14 +319,17 @@ function render(){
   $("scope").textContent=`${names.length} ${names.length===1?"jugador":"jugadores"} · ${pairs.length} registros${reference?" · fecha de referencia: "+displayDate(reference.date):""}`;
   $("metricsSession").innerHTML=$("session").innerHTML||'<option value="">Sin sesiones</option>';
   $("metricsSession").value=selectedSession;
-  const sessionTotals=$("metricsMode").value==="session";
+  const metricsMode=$("metricsMode").value,sessionTotals=metricsMode==="session",allTotals=metricsMode==="all";
   $("metricsSession").disabled=!sessions.length||!sessionTotals;
-  const metricRows=sessionTotals?(reference?.players??[]):pairs;
+  const metricRows=sessionTotals?(reference?.players??[]):allTotals?sessions.flatMap(s=>s.players):pairs;
   const metricNames=new Set(metricRows.map(p=>p.player));
-  $("metricsScope").textContent=sessionTotals?(reference?`${displayDate(reference.date)} · ${reference.name} · ${metricNames.size} jugadores · Suma de todos los jugadores de esta sesión, sin aplicar el filtro de jugador ni de periodo.`:"Selecciona o importa una sesión para ver el acumulado del equipo."):`${$("range").textContent} · ${metricNames.size} jugadores · ${selectedPlayer||"Todos los jugadores"} · Según los filtros del análisis.`;
+  $("metricsTitle").textContent=sessionTotals?"Acumulado de la sesión seleccionada":allTotals?"Acumulado de todas las sesiones de la temporada":"Acumulado según los filtros del análisis";
+  const organizationScope=team()&&season()?`${team().name} · ${season().name} · `:"";
+  $("metricsScope").textContent=organizationScope+(sessionTotals?(reference?`${displayDate(reference.date)} · ${reference.name} · 1 sesión · ${metricNames.size} jugadores · Incluye a todos los jugadores de esta sesión, no otras sesiones.`:"Selecciona o importa una sesión para ver el acumulado del equipo."):allTotals?`${sessions.length} sesiones · ${metricNames.size} jugadores · Incluye todas las sesiones y todos los jugadores de esta temporada, sin aplicar los filtros del análisis.`:`${$("range").textContent} · ${metricNames.size} jugadores · ${selectedPlayer||"Todos los jugadores"} · Según los filtros del análisis.`);
   const stat=(label,value,sub)=>`<article class="card metric"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></article>`;
   const total=values(metricRows,"total_distance"),hsr=values(metricRows,"hsr"),spr=values(metricRows,"sprints"),acc=values(metricRows,"num_acc_expl");
-  $("metrics").innerHTML=stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} <small>m</small>`,"Suma de registros seleccionados")+stat("Distancia HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} <small>m*</small>`,"Alta velocidad según exportación")+stat("Sprints acumulados",fmt(spr.length?sum(spr):null),"Suma de esfuerzos registrados")+stat("Aceleraciones explosivas",fmt(acc.length?sum(acc):null),"Suma de registros seleccionados");
+  const metricCaption=sessionTotals?"Total de esta sesión":allTotals?"Total de todas las sesiones de la temporada":"Total del periodo y jugadores filtrados";
+  $("metrics").innerHTML=stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} <small>m</small>`,metricCaption)+stat("Distancia HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} <small>m*</small>`,metricCaption)+stat("Sprints acumulados",fmt(spr.length?sum(spr):null),metricCaption)+stat("Aceleraciones explosivas",fmt(acc.length?sum(acc):null),metricCaption);
   const key=$("chartMetric").value;
   const data=selected.map(s=>({s,value:avg(values(s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer),key))})).filter(x=>x.value!==null);
   const max=Math.max(0,...data.map(x=>x.value));
