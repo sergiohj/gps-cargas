@@ -138,7 +138,9 @@ html[data-theme="dark"] {
     <section class="hero"><div><h1>Comparar jugadores</h1><p id="compareScope"></p></div></section>
     <section class="card">
       <h2>Comparativa por sesión</h2>
-      <p class="muted">Medias de toda la temporada seleccionada. Cambia de equipo o temporada desde Análisis o Equipos y temporadas.</p>
+      <p class="muted">Medias por sesión del periodo elegido. Cambia de equipo o temporada desde Análisis o Equipos y temporadas.</p>
+      <div class="compare-controls"><div class="field"><label for="comparePeriod">Periodo</label><select id="comparePeriod"><option value="session">Una sesión</option><option value="7">7 días</option><option value="15">15 días</option><option value="30">Un mes (30 días)</option><option value="all" selected>Total de la temporada</option></select></div><div class="field"><label for="compareSession">Sesión de referencia</label><select id="compareSession"></select></div></div>
+      <p class="muted" id="compareRange"></p>
       <div class="compare-controls"><div class="field"><label for="compareFirst">Primer jugador</label><select id="compareFirst"></select></div><div class="field"><label for="compareSecond">Segundo jugador</label><select id="compareSecond"></select></div></div>
       <div id="compareResult" aria-live="polite"></div>
     </section>
@@ -223,7 +225,7 @@ function load() {
     saveBlocked=true;setMessage("No se pudieron leer los datos guardados o el almacenamiento está bloqueado. No se sobrescribirán los datos existentes.",true);return empty;
   }
 }
-let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
+let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", comparePeriod="all", compareSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
 const team=()=>organization.teams[teamIndex];
 const season=()=>team()?.seasons[seasonIndex];
 function persist(data){
@@ -246,7 +248,7 @@ function ensureDefaultOrganization(){
 }
 function setScope(){
   sessions=(season()?.files??[]).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));
-  selectedPlayer="";selectedSession="";calendarDay="";
+  selectedPlayer="";selectedSession="";compareSession="";calendarDay="";
   calendarMonth=sessions.length?sessions.map(s=>s.date).sort().at(-1).slice(0,7):new Date().toLocaleDateString("en-CA").slice(0,7);
 }
 function renderOrganization(){
@@ -281,12 +283,15 @@ function refreshOptions(){
   $("player").innerHTML='<option value="">Todos los jugadores</option>'+names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
   $("player").value=selectedPlayer;
 }
+function sessionsInPeriod(allSessions,range,referenceId){
+  if(range==="all")return allSessions;
+  const reference=allSessions.find(s=>s.id===referenceId);if(!reference)return [];
+  if(range==="session")return [reference];
+  const end=Date.parse(reference.date+"T00:00:00Z"),start=end-(Number(range)-1)*86400000;
+  return allSessions.filter(s=>{const d=Date.parse(s.date+"T00:00:00Z");return d>=start&&d<=end;});
+}
 function selectedSessions(){
-  const reference=sessions.find(s=>s.id===selectedSession);if(!reference)return [];
-  if(period==="session")return [reference];
-  if(period==="all")return sessions;
-  const end=Date.parse(reference.date+"T00:00:00Z"),start=end-(Number(period)-1)*86400000;
-  return sessions.filter(s=>{const d=Date.parse(s.date+"T00:00:00Z");return d>=start&&d<=end;});
+  return sessionsInPeriod(sessions,period,selectedSession);
 }
 const values = (rows,key)=>rows.map(r=>r[key]).filter(n=>n!=null);
 const sum = a=>a.reduce((x,y)=>x+y,0);
@@ -369,15 +374,24 @@ function renderPlayerDetail(){
   $("playerSessions").innerHTML=pairs.length?[...pairs].reverse().map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sin sesiones para este jugador.</td></tr>';
 }
 function renderComparison(){
+  if(!sessions.some(s=>s.id===compareSession))compareSession=sessions.at(-1)?.id??"";
+  $("comparePeriod").value=comparePeriod;
+  $("compareSession").innerHTML=sessions.map(s=>`<option value="${escapeHTML(s.id)}">${displayDate(s.date)} · ${escapeHTML(s.name)}</option>`).join("")||'<option value="">Sin sesiones</option>';
+  $("compareSession").value=compareSession;
+  $("compareSession").disabled=comparePeriod==="all"||!sessions.length;
+  const selected=sessionsInPeriod(sessions,comparePeriod,compareSession);
+  const dates=selected.map(s=>s.date).sort(),reference=sessions.find(s=>s.id===compareSession);
+  const rangeLabel=comparePeriod==="all"?"Toda la temporada":comparePeriod==="session"?"Una sesión":`${comparePeriod} días hasta ${reference?displayDate(reference.date):"la sesión de referencia"} (incluida)`;
+  $("compareRange").textContent=dates.length?`${rangeLabel} · ${displayDate(dates[0])} — ${displayDate(dates.at(-1))} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`:"Sin sesiones en el periodo.";
   const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
   if(!names.includes(compareFirst))compareFirst=names[0]??"";
   if(!names.includes(compareSecond))compareSecond=names.find(name=>name!==compareFirst)??"";
   const options=names.map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
   for(const [id,value] of [["compareFirst",compareFirst],["compareSecond",compareSecond]]){$(id).innerHTML=options||'<option value="">Sin jugadores</option>';$(id).value=value;$(id).disabled=names.length<2;}
-  $("compareScope").textContent=team()&&season()?`${team().name} · ${season().name} · Toda la temporada`:"Selecciona un equipo y una temporada.";
+  $("compareScope").textContent=team()&&season()?`${team().name} · ${season().name}`:"Selecciona un equipo y una temporada.";
   if(names.length<2){$("compareResult").innerHTML='<p class="notice">Importa sesiones con al menos dos jugadores para comparar.</p>';return;}
   if(compareFirst===compareSecond){$("compareResult").innerHTML='<p class="notice">Selecciona dos jugadores diferentes.</p>';return;}
-  const rows=comparisonRows(sessions,compareFirst,compareSecond);
+  const rows=comparisonRows(selected,compareFirst,compareSecond);
   const axes=rows.filter(row=>row.first.value!==null&&row.second.value!==null&&Math.max(row.first.value,row.second.value)>0);
   let chart='<p class="notice">Se necesitan al menos tres métricas con datos de ambos jugadores y un valor distinto de cero para dibujar el radar.</p>';
   if(axes.length>=3){
@@ -409,6 +423,8 @@ function openPlayer(name){selectedPlayer=name;render();if(name){selectTab("playe
 $("player").addEventListener("change",e=>openPlayer(e.target.value));
 $("compareFirst").addEventListener("change",e=>{compareFirst=e.target.value;renderComparison();});
 $("compareSecond").addEventListener("change",e=>{compareSecond=e.target.value;renderComparison();});
+$("comparePeriod").addEventListener("change",e=>{comparePeriod=e.target.value;renderComparison();});
+$("compareSession").addEventListener("change",e=>{compareSession=e.target.value;renderComparison();});
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("closePlayerDetail").addEventListener("click",()=>{selectTab("analysis");$("player").focus();});
 $("chartMetric").addEventListener("change",render);

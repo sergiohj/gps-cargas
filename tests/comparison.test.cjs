@@ -5,6 +5,7 @@ const vm = require("node:vm");
 
 const html = fs.readFileSync("index.html", "utf8");
 const helpers = html.slice(html.indexOf("const values ="), html.indexOf("function render(){"));
+const periods = html.slice(html.indexOf("function sessionsInPeriod("), html.indexOf("function selectedSessions("));
 
 test("comparison uses per-player means and counts only available values", () => {
   const sessions = [
@@ -19,4 +20,24 @@ test("comparison uses per-player means and counts only available values", () => 
   assert.deepEqual(rows[1].first, { value: 0, count: 1 });
   assert.deepEqual(rows[1].second, { value: 20, count: 1 });
   assert.deepEqual(rows[2].first, { value: null, count: 0 });
+});
+
+test("periods include both window boundaries and exclude future sessions", () => {
+  const sessions = ["01", "02", "16", "17", "24", "25", "30", "31"].map(day => ({
+    id: day, date: `2026-10-${day}`
+  }));
+  const context = vm.createContext({ sessions });
+  const ids = range => JSON.parse(vm.runInContext(`${periods}\nJSON.stringify(sessionsInPeriod(sessions,${JSON.stringify(range)},"30").map(s=>s.id))`, context));
+  assert.deepEqual(ids("session"), ["30"]);
+  assert.deepEqual(ids("7"), ["24", "25", "30"]);
+  assert.deepEqual(ids("15"), ["16", "17", "24", "25", "30"]);
+  assert.deepEqual(ids("30"), ["01", "02", "16", "17", "24", "25", "30"]);
+  assert.deepEqual(ids("all"), sessions.map(s => s.id));
+});
+
+test("a single-session comparison does not merge files on the same day", () => {
+  const sessions = [{ id: "a", date: "2026-10-30" }, { id: "b", date: "2026-10-30" }];
+  const context = vm.createContext({ sessions });
+  const result = JSON.parse(vm.runInContext(`${periods}\nJSON.stringify(sessionsInPeriod(sessions,"session","b"))`, context));
+  assert.deepEqual(result, [sessions[1]]);
 });
