@@ -1,0 +1,36 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const html = fs.readFileSync("index.html", "utf8");
+const constants = html.slice(html.indexOf("const metricLabels ="), html.indexOf("function isoDate("));
+const helpers = html.slice(html.indexOf("function sessionExtremes("), html.indexOf("function routeFromHash("));
+const run = (expression, context = {}) => vm.runInNewContext(`${constants}\n${helpers}\n${expression}`, context);
+
+test("session extremes include ties and zero but exclude missing data", () => {
+  const players = [{ player: "A", sprints: 0 }, { player: "B", sprints: 4.5 }, { player: "C", sprints: 4.5 }, { player: "D", sprints: null }];
+  const result = JSON.parse(run("JSON.stringify(sessionExtremes(players,'sprints'))", { players }));
+  assert.equal(result.count, 3);
+  assert.deepEqual(result.high, { value: 4.5, players: [players[1], players[2]] });
+  assert.deepEqual(result.low, { value: 0, players: [players[0]] });
+  assert.deepEqual(JSON.parse(run("JSON.stringify(sessionExtremes(players,'hsr'))", { players })), { count: 0, high: null, low: null });
+});
+
+test("player evolution orders sessions by date and name, keeps gaps and distinguishes same-day files", () => {
+  const sessions = [
+    { date: "2026-10-02", name: "b.csv", players: [{ player: "A", max_speed: 30 }] },
+    { date: "2026-10-01", name: "first.csv", players: [{ player: "A", max_speed: 0 }] },
+    { date: "2026-10-02", name: "a.csv", players: [{ player: "A", max_speed: null }] },
+    { date: "2026-10-03", name: "other.csv", players: [{ player: "B", max_speed: 40 }] }
+  ];
+  const pairs = JSON.parse(run("JSON.stringify(playerTrendPairs(sessions,'A'))", { sessions }));
+  assert.deepEqual(pairs.map(p => p.session.name), ["first.csv", "a.csv", "b.csv"]);
+  const markup = run("trendMarkup(pairs,'max_speed')", { pairs });
+  assert.match(markup, /2 de 3 sesiones con dato/);
+  assert.equal((markup.match(/<polyline/g) || []).length, 2);
+  assert.equal((markup.match(/<circle/g) || []).length, 2);
+  assert.match(markup, /a\.csv<\/td><td>—/);
+  assert.match(run("trendMarkup(pairs,'sprints')", { pairs }), /No hay datos/);
+  assert.equal(sessions[0].name, "b.csv");
+});

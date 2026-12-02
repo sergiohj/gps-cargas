@@ -118,6 +118,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .compare-bar-line{grid-template-columns:minmax(60px,120px) minmax(0,1fr) auto}.compare-bar-value{min-width:60px}
 .scrim{position:fixed;inset:64px 0 0;background:rgba(0,0,0,.4);z-index:14;border:0;border-radius:0}
 .foot{margin-top:28px}.session-players td:first-child{min-width:140px}
+.trend-scroll{overflow-x:auto;margin-top:12px}.trend-chart{display:block;max-width:none}.trend-chart text{fill:var(--cp-text-muted);font-size:12px}.trend-chart line{stroke:var(--cp-border-strong)}.trend-chart polyline{fill:none;stroke:var(--cp-accent);stroke-width:3}.trend-chart circle{fill:var(--cp-accent)}.trend-table{margin-top:12px}.report-table td{text-align:left;white-space:normal;vertical-align:top}.report-table th{text-align:left}.report-table .player-link{margin-right:4px}
 @media(min-width:1000px){.metrics-panel{padding:0}.metric{padding:16px}}
 @media(max-width:1100px){.home-grid{grid-template-columns:1fr}.compare-visuals{grid-template-columns:1fr}.shell{padding:20px}.calendar-day{min-height:48px}}
 @media(max-width:760px){.app-header{padding:0 12px;gap:10px}.app-header .brand{font-size:13px}.header-actions{gap:8px}.header-actions .file-import{font-size:13px;padding:10px}.theme-label{display:none}.sidebar{width:250px}.shell{margin-left:8px;padding:16px;border-radius:12px}.workspace-scope{gap:12px}.workspace-scope .field{flex:1;min-width:120px}.hero{align-items:flex-start;gap:12px}.hero h1{font-size:24px}.grid{gap:10px}.metric{padding:12px}.metric .label{font-size:13px}.metric .value{font-size:23px}.home-grid{gap:16px}.card-head{gap:12px;flex-wrap:wrap}.player-cover h1{font-size:28px}.compare-bar-line{grid-template-columns:90px minmax(0,1fr) auto}.calendar-session{flex-wrap:wrap}.file-import{max-width:170px}.calendar-header strong{font-size:14px}.calendar-day{padding:5px 2px}.calendar-day span{font-size:11px}.table-wrap{max-width:100%}}
@@ -195,6 +196,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <h2>Acumulado de esta sesión</h2><p class="muted" style="margin-bottom:14px">Suma de todos los jugadores de este archivo, no de otras sesiones.</p>
       <div class="grid" id="sessionMetrics"></div>
       <div class="section-actions"><button id="analyzeSession">Analizar esta sesión</button><button id="compareThisSession">Comparar con otra sesión</button></div>
+      <section class="card table-card" aria-labelledby="sessionReportTitle"><h2 id="sessionReportTitle">Informe de la sesión</h2><p class="muted">Valores más altos y más bajos por métrica, incluidos los empates. No son una clasificación de rendimiento: ten en cuenta los minutos, la posición y los objetivos de cada jugador. * Unidades y umbrales según la exportación.</p><div class="table-wrap"><table class="report-table"><thead><tr><th>Métrica</th><th>Valor más alto</th><th>Valor más bajo</th><th>Datos disponibles</th></tr></thead><tbody id="sessionReport"></tbody></table></div></section>
       <section class="card table-card"><h2>Jugadores de la sesión</h2><p class="muted">Pulsa una columna para ordenar; vuelve a pulsarla para invertir el orden. Abre un jugador para ver su perfil y sus comparativas.</p><div class="table-wrap"><table class="session-players"><thead id="sessionPlayerHead"></thead><tbody id="sessionPlayers"></tbody></table></div></section>
     </div>
   </section>
@@ -217,6 +219,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th><th>Vel. máx.*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
       <p class="muted" style="margin-top:14px">* Unidades según la exportación; confirma los umbrales y unidades con el proveedor antes de interpretar los datos.</p>
     </section>
+    <section class="card table-card" aria-labelledby="trendTitle"><div class="card-head"><div><h2 id="trendTitle">Evolución por sesión</h2><p class="muted">Sesiones del jugador ordenadas por fecha; cada punto corresponde a un archivo. Los huecos indican datos ausentes.</p></div><div class="field"><label for="trendMetric">Métrica</label><select id="trendMetric"><option value="max_speed">Velocidad máxima*</option><option value="sprints">Sprints</option><option value="total_distance">Distancia total (m)</option><option value="hsr">HSR (m)*</option><option value="hmld">HMLD*</option><option value="num_acc_expl">Aceleraciones</option><option value="num_dec_expl">Deceleraciones</option><option value="minute_distance">m/min*</option></select></div></div><div id="playerTrend" aria-live="polite"></div><p class="muted">La duración, la posición y los objetivos pueden variar entre sesiones. * Unidades y umbrales según la exportación.</p></section>
     <section class="card profile-comparison" aria-labelledby="compareTitle">
       <h2 id="compareTitle">Comparar con otro jugador</h2>
       <p class="muted" id="compareScope"></p><p class="muted">Carga media por sesión, intensidad media y mayor, menor y media de las velocidades máximas del periodo elegido.</p>
@@ -252,11 +255,13 @@ const required = ["dorsal","player","total_distance","minute_distance","hsr","sp
 const rawFields = ["total_distance","minute_distance","hsr","hsr_time","sprints","distance_vrange6","num_acc_expl","num_dec_expl","hmld","hmld_count","hmld_relative","hmld_time","average_speed","player_load","effective_time","max_speed","max_acc","active_time"];
 const metricLabels = {total_distance:"Distancia total",hsr:"HSR",sprints:"Sprints",hmld:"HMLD",num_acc_expl:"Aceleraciones",num_dec_expl:"Deceleraciones"};
 const metricUnits = {total_distance:"m",hsr:"m*",sprints:"",hmld:"",num_acc_expl:"",num_dec_expl:""};
+const trendMetrics = {max_speed:["Velocidad máxima*",""],sprints:["Sprints",""],total_distance:["Distancia total","m"],hsr:["HSR","m*"],hmld:["HMLD*",""],num_acc_expl:["Aceleraciones",""],num_dec_expl:["Deceleraciones",""],minute_distance:["m/min*",""]};
 const playerColumns = [["name","Jugador"],["sessions","Sesiones"],["distance","Distancia (m)"],["hsr","HSR (m)*"],["sprints","Sprints"],["hmld","HMLD*"],["acc","Acel."],["dec","Decel."],["minute","m/min medio*"],["speed","Vel. máx.*"]];
 const sessionPlayerColumns = [["player","Jugador"],["dorsal","Dorsal"],["total_distance","Distancia (m)"],["hsr","HSR (m)*"],["sprints","Sprints"],["num_acc_expl","Acel."],["num_dec_expl","Decel."],["hmld","HMLD*"],["minute_distance","m/min*"],["max_speed","Vel. máx.*"]];
 const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n, decimals=0) => n == null || !Number.isFinite(n) ? "—" : new Intl.NumberFormat("es-ES",{maximumFractionDigits:decimals,minimumFractionDigits:decimals}).format(n);
+const fmtExact = n => n == null || !Number.isFinite(n) ? "—" : new Intl.NumberFormat("es-ES",{maximumFractionDigits:20}).format(n);
 const displayDate = iso => {const [y,m,d]=iso.split("-");return `${d}/${m}/${y}`;};
 function isoDate(raw) {
   const m=raw.match(/(?:^|[^0-9])(\d{2})[-_](\d{2})[-_](\d{4})(?!\d)/);
@@ -437,6 +442,30 @@ function sortedPlayerRows(rows,key,direction,nameKey="name"){
 function sortableHeaders(columns,key,direction){
   return `<tr>${columns.map(([column,label])=>`<th scope="col"${column===key?` aria-sort="${direction==="asc"?"ascending":"descending"}"`:""}><button class="sort-button" data-sort="${column}">${label} <span class="sort-indicator" aria-hidden="true">${column===key?(direction==="asc"?"↑":"↓"):""}</span></button></th>`).join("")}</tr>`;
 }
+function sessionExtremes(players,key){
+  const available=players.filter(p=>p[key]!=null && Number.isFinite(p[key]));
+  if(!available.length)return {count:0,high:null,low:null};
+  const high=Math.max(...available.map(p=>p[key])),low=Math.min(...available.map(p=>p[key]));
+  return {count:available.length,high:{value:high,players:available.filter(p=>p[key]===high)},low:{value:low,players:available.filter(p=>p[key]===low)}};
+}
+function playerTrendPairs(allSessions,name){
+  return [...allSessions].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"es")).flatMap(session=>session.players.filter(p=>p.player===name).map(p=>({session,...p})));
+}
+function trendMarkup(pairs,key){
+  const [label,unit]=trendMetrics[key],available=pairs.filter(p=>p[key]!=null&&Number.isFinite(p[key]));
+  if(!available.length)return `<p class="empty">No hay datos de ${escapeHTML(label)} para este jugador.</p>`;
+  const width=Math.max(560,100+(pairs.length-1)*100),height=240,left=55,right=25,top=20,bottom=50,max=Math.max(...available.map(p=>p[key])),scale=max||1;
+  const x=i=>pairs.length===1?left+(width-left-right)/2:left+i*(width-left-right)/(pairs.length-1);
+  const y=value=>top+(height-top-bottom)*(1-value/scale);
+  let groups=[],group=[];
+  pairs.forEach((p,i)=>{if(p[key]==null||!Number.isFinite(p[key])){if(group.length)groups.push(group);group=[];}else group.push({p,i});});
+  if(group.length)groups.push(group);
+  const lines=groups.map(g=>`<polyline points="${g.map(({p,i})=>`${x(i)},${y(p[key])}`).join(" ")}"/>`).join("");
+  const points=groups.flat().map(({p,i})=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="5"><title>${escapeHTML(displayDate(p.session.date)+" · "+p.session.name+": "+fmtExact(p[key])+" "+unit)}</title></circle>`).join("");
+  const ticks=pairs.map((p,i)=>`<text x="${x(i)}" y="${height-24}" text-anchor="middle">${displayDate(p.session.date)}</text>`).join("");
+  const table=pairs.map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${fmtExact(p[key])} ${unit}</td></tr>`).join("");
+  return `<p class="muted">${available.length} de ${pairs.length} sesiones con dato · ${escapeHTML(label)}${unit?` (${unit})`:""}</p><div class="trend-scroll"><svg class="trend-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}"/><line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}"/><text x="${left-8}" y="${top+4}" text-anchor="end">${fmtExact(scale)}</text><text x="${left-8}" y="${height-bottom+4}" text-anchor="end">0</text>${lines}${points}${ticks}</svg></div><details class="trend-table"><summary>Ver datos del gráfico</summary><div class="table-wrap"><table><thead><tr><th>Fecha y sesión</th><th>${escapeHTML(label)}${unit?` (${unit})`:""}</th></tr></thead><tbody>${table}</tbody></table></div></details>`;
+}
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
   if(!page)return {page:"home",id:""};
@@ -508,7 +537,7 @@ function playerSignals(pairs){
   return {alerts,eligible};
 }
 function renderPlayerDetail(){
-  const pairs=sessions.flatMap(s=>s.players.filter(p=>p.player===profilePlayer).map(p=>({session:s,...p})));
+  const pairs=playerTrendPairs(sessions,profilePlayer);
   $("playerEmpty").hidden=pairs.length>0;
   $("playerContent").hidden=!pairs.length;
   $("playerDetailTitle").textContent=pairs.length?profilePlayer:"Jugador no disponible";
@@ -524,6 +553,7 @@ function renderPlayerDetail(){
   $("playerAssessment").innerHTML=`<p>${summary}</p><p class="muted">Comparación exploratoria de distancia, HSR y sprints: variaciones ≥50 % respecto a la mediana de hasta 5 sesiones anteriores, con al menos 3 valores. No es una valoración clínica ni mide el rendimiento por sí sola.</p>`+
     (alerts.length?`<ul>${alerts.map(a=>`<li>${displayDate(a.p.session.date)} · ${escapeHTML(metricLabels[a.key])}: ${a.delta>0?"+":""}${fmt(a.delta*100,0)} % frente a la mediana de ${a.n} sesiones previas.</li>`).join("")}</ul>`:"");
   $("playerSessions").innerHTML=[...pairs].reverse().map(p=>`<tr><td><button class="player-link" data-session="${escapeHTML(p.session.id)}">${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</button></td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td><td>${fmt(p.max_speed,1)}</td></tr>`).join("");
+  $("playerTrend").innerHTML=trendMarkup(pairs,$("trendMetric").value);
 }
 function renderRoster(){
   const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
@@ -540,6 +570,11 @@ function renderSessionDetail(){
   $("sessionEmpty").hidden=Boolean(s);$("sessionContent").hidden=!s;
   if(!s)return;
   $("sessionMetrics").innerHTML=metricCards(s.players,"Todos los jugadores de esta sesión");
+  $("sessionReport").innerHTML=sessionPlayerColumns.slice(2).map(([key,label])=>{
+    const result=sessionExtremes(s.players,key);
+    const cell=extreme=>extreme?`${fmtExact(extreme.value)} · ${extreme.players.map(p=>`<button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button>`).join(", ")}`:"—";
+    return `<tr><th scope="row">${label}</th><td>${cell(result.high)}</td><td>${cell(result.low)}</td><td>${result.count} de ${s.players.length}</td></tr>`;
+  }).join("");
   $("sessionPlayerHead").innerHTML=sortableHeaders(sessionPlayerColumns,sessionSortKey,sessionSortDirection);
   $("sessionPlayers").innerHTML=sortedPlayerRows(s.players,sessionSortKey,sessionSortDirection,"player").map(p=>`<tr><td><button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button></td><td>${escapeHTML(p.dorsal)}</td>${sessionPlayerColumns.slice(2).map(([key])=>`<td>${fmt(p[key],["minute_distance","max_speed"].includes(key)?1:0)}</td>`).join("")}</tr>`).join("");
 }
@@ -618,6 +653,8 @@ $("comparePeriod").addEventListener("change",e=>{comparePeriod=e.target.value;re
 $("compareSession").addEventListener("change",e=>{compareSession=e.target.value;renderComparison();});
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("sessionPlayers").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
+$("sessionReport").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
+$("trendMetric").addEventListener("change",renderPlayerDetail);
 $("rosterList").addEventListener("click",e=>{const link=e.target.closest("[data-profile]");if(!link||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openPlayer(link.dataset.profile);});
 $("playerSessions").addEventListener("click",e=>{const button=e.target.closest("[data-session]");if(button)navigate("session",button.dataset.session);});
 for(const id of ["sessionCompareFirst","sessionCompareSecond"])$(id).addEventListener("change",e=>{if(id==="sessionCompareFirst")sessionCompareFirst=e.target.value;else sessionCompareSecond=e.target.value;renderSessionComparison();});
