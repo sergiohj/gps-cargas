@@ -229,7 +229,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <div id="comparisonPanel" role="tabpanel" aria-labelledby="comparisonTab" hidden>
     <section class="card profile-comparison" aria-labelledby="compareTitle">
       <h2 id="compareTitle">Comparar con otro jugador</h2>
-      <p class="muted" id="compareScope"></p><p class="muted">Carga media por sesión, intensidad media y mayor, menor y media de las velocidades máximas del periodo elegido.</p>
+      <p class="muted" id="compareScope"></p><p class="muted" id="compareIntro"></p>
       <div class="compare-controls"><div class="field"><label for="comparePeriod">Periodo</label><select id="comparePeriod"><option value="session">Una sesión</option><option value="7">7 días</option><option value="15">15 días</option><option value="30">Un mes (30 días)</option><option value="all" selected>Total de la temporada</option></select></div><div class="field"><label for="compareSession">Sesión de referencia</label><select id="compareSession"></select></div></div>
       <p class="muted" id="compareRange"></p>
       <div class="compare-controls"><div class="field"><label for="compareFirst">Jugador del perfil</label><select id="compareFirst" disabled></select></div><div class="field"><label for="compareSecond">Comparar con</label><select id="compareSecond"></select></div></div>
@@ -338,7 +338,7 @@ function load() {
   }
 }
 let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", comparePeriod="all", compareSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
-let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompareSecond="", sessionCompareMode="total";
+let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompareSecond="", sessionCompareMode="total", compareTarget="player";
 let sessionSortKey="player", sessionSortDirection="asc";
 let currentRoute={page:"home",id:""}, playerReturn="#roster", playerReturnScroll=0, calendarReturnScroll=0;
 const team=()=>organization.teams[teamIndex];
@@ -459,6 +459,16 @@ function sessionExtremes(players,key){
 function playerTrendPairs(allSessions,name){
   return [...allSessions].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"es")).flatMap(session=>session.players.filter(p=>p.player===name).map(p=>({session,...p})));
 }
+function teamTrendPairs(allSessions){
+  return [...allSessions].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"es")).map(session=>{
+    const result={session,counts:{}};
+    for(const key of Object.keys(trendMetrics)){
+      const numbers=values(session.players,key);
+      result[key]=avg(numbers);result.counts[key]=numbers.length;
+    }
+    return result;
+  });
+}
 function trendMarkup(pairs,key,otherPairs=null,names=[]){
   const [label,unit]=trendMetrics[key],series=otherPairs===null?[pairs]:[pairs,otherPairs];
   const entries=new Map();
@@ -479,16 +489,23 @@ function trendMarkup(pairs,key,otherPairs=null,names=[]){
     if(group.length)groups.push(group);
     const style=index?" class=\"second\"":"";
     return groups.map(g=>`<polyline${style} points="${g.map(({p,i})=>`${x(i)},${y(p[key])}`).join(" ")}"/>`).join("")+
-      groups.flat().map(({p,i})=>`<circle${style} cx="${x(i)}" cy="${y(p[key])}" r="5"><title>${escapeHTML((names[index]?names[index]+" · ":"")+displayDate(p.session.date)+" · "+p.session.name+": "+fmtExact(p[key])+" "+unit)}</title></circle>`).join("");
+      groups.flat().map(({p,i})=>`<circle${style} cx="${x(i)}" cy="${y(p[key])}" r="5"><title>${escapeHTML((names[index]?names[index]+" · ":"")+displayDate(p.session.date)+" · "+p.session.name+": "+(p.counts?fmt(p[key],2):fmtExact(p[key]))+" "+unit+(p.counts?` (${p.counts[key]} de ${p.session.players.length} jugadores)`:""))}</title></circle>`).join("");
   }).join("");
   const ticks=rows.map((row,i)=>`<text x="${x(i)}" y="${height-24}" text-anchor="middle">${displayDate(row.session.date)}</text>`).join("");
-  const table=rows.map(row=>`<tr><td>${displayDate(row.session.date)} · ${escapeHTML(row.session.name)}</td>${row.records.map(p=>`<td>${fmtExact(p?.[key])} ${unit}</td>`).join("")}</tr>`).join("");
+  const table=rows.map(row=>`<tr><td>${displayDate(row.session.date)} · ${escapeHTML(row.session.name)}</td>${row.records.map(p=>`<td>${p?.counts?fmt(p[key],2):fmtExact(p?.[key])} ${unit}${p?.counts?` <span class="muted">(${p.counts[key]} de ${p.session.players.length} jugadores)</span>`:""}</td>`).join("")}</tr>`).join("");
   const counts=series.map((_,i)=>`${names[i]?escapeHTML(names[i])+": ":""}${rows.filter(row=>valid(row.records[i])).length} de ${rows.length} sesiones con dato`).join(" · ");
   const columns=series.map((_,i)=>`<th>${escapeHTML(names[i]||label)}${unit?` (${unit})`:""}</th>`).join("");
   return `<p class="muted">${counts}</p><div class="trend-scroll"><svg class="trend-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}"/><line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}"/><text x="${left-8}" y="${top+4}" text-anchor="end">${fmtExact(scale)}</text><text x="${left-8}" y="${height-bottom+4}" text-anchor="end">0</text>${plots}${ticks}</svg></div><details class="trend-table"><summary>Ver datos del gráfico</summary><div class="table-wrap"><table><thead><tr><th>Fecha y sesión</th>${columns}</tr></thead><tbody>${table}</tbody></table></div></details>`;
 }
 function trendCards(pairs,otherPairs=null,names=[]){
   return Object.entries(trendMetrics).map(([key,[label,unit]])=>`<article class="card trend-card"><h3>${escapeHTML(label)}${unit?` (${unit})`:""}</h3>${trendMarkup(pairs,key,otherPairs,names)}</article>`).join("");
+}
+function teamComparisonMarkup(firstPairs,teamPairs,name){
+  const rows=Object.entries(trendMetrics).map(([key,[label,unit]])=>{
+    const first=values(firstPairs,key),second=values(teamPairs,key);
+    return `<tr><th scope="row">${escapeHTML(label)}${unit?` (${unit})`:""}</th><td>${fmt(avg(first),2)} <span class="muted">(${first.length} sesiones)</span></td><td>${fmt(avg(second),2)} <span class="muted">(${second.length} sesiones)</span></td></tr>`;
+  }).join("");
+  return `<h3 style="margin-top:24px">Medias por sesión del periodo</h3><p class="muted">Media simple de los valores por sesión disponibles para cada serie; las sesiones tienen igual peso y pueden ser distintas. Para el equipo se promedian las medias de cada sesión, no todos los registros individuales. No se suman velocidades ni intensidades.</p><div class="table-wrap"><table><thead><tr><th>Métrica</th><th>${escapeHTML(name)}</th><th>Media del equipo</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
@@ -627,15 +644,18 @@ function renderComparison(){
   const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
   compareFirst=profilePlayer;
   if(!names.includes(compareSecond))compareSecond=names.find(name=>name!==compareFirst)??"";
-  const options=names.map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
-  for(const [id,value] of [["compareFirst",compareFirst],["compareSecond",compareSecond]]){$(id).innerHTML=options||'<option value="">Sin jugadores</option>';$(id).value=value;$(id).disabled=id==="compareFirst"||names.length<2;}
+  $("compareFirst").innerHTML=names.map(name=>`<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("")||'<option value="">Sin jugadores</option>';
+  $("compareFirst").value=compareFirst;$("compareFirst").disabled=true;
+  $("compareSecond").innerHTML='<option value="team">Media del equipo</option>'+names.filter(name=>name!==compareFirst).map(name=>`<option value="player:${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
+  $("compareSecond").value=compareTarget==="team"?"team":compareSecond?`player:${compareSecond}`:"team";
+  $("compareSecond").disabled=!names.length;
   $("compareScope").textContent=team()&&season()?`${team().name} · ${season().name}`:"Selecciona un equipo y una temporada.";
-  if(names.length<2){$("compareResult").innerHTML='<p class="notice">Importa sesiones con al menos dos jugadores para comparar.</p>';return;}
   if(!names.includes(compareFirst)){ $("compareResult").innerHTML="";return; }
-  if(compareFirst===compareSecond){$("compareResult").innerHTML='<p class="notice">Selecciona dos jugadores diferentes.</p>';return;}
-  const firstPairs=playerTrendPairs(selected,compareFirst),secondPairs=playerTrendPairs(selected,compareSecond);
-  $("compareResult").innerHTML=`<section aria-labelledby="compareTrendTitle"><h3 id="compareTrendTitle">Evolución por sesión</h3><p class="muted">Misma escala para ambos jugadores en cada métrica. Los huecos indican que el jugador no participó o no tiene dato; cada fecha corresponde a un archivo. Las sesiones están separadas de forma uniforme. La duración, posición y objetivos pueden ser distintos.</p><div class="trend-legend"><span>${escapeHTML(compareFirst)}</span><span>${escapeHTML(compareSecond)}</span></div><div class="trend-grid">${trendCards(firstPairs,secondPairs,[compareFirst,compareSecond])}</div></section>`+
-    comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Métricas del periodo"});
+  const teamMode=compareTarget==="team"||!compareSecond,secondName=teamMode?"Media del equipo":compareSecond;
+  $("compareIntro").textContent=teamMode?"Compara los valores individuales con la media del equipo por sesión. Para velocidad se promedian las velocidades máximas individuales, no se toma la máxima del equipo. Las medias mostradas se redondean a dos decimales.":"Carga media por sesión, intensidad media y mayor, menor y media de las velocidades máximas del periodo elegido.";
+  const firstPairs=playerTrendPairs(selected,compareFirst),secondPairs=teamMode?teamTrendPairs(selected):playerTrendPairs(selected,compareSecond);
+  $("compareResult").innerHTML=`<section aria-labelledby="compareTrendTitle"><h3 id="compareTrendTitle">Evolución por sesión</h3><p class="muted">Misma escala para ambas series en cada métrica. Los huecos indican que no hay participación o dato; cada fecha corresponde a un archivo. Las sesiones están separadas de forma uniforme. ${teamMode?"La media del equipo incluye al jugador del perfil cuando tiene dato y utiliza todos los jugadores con dato en cada sesión. Consulta el número de jugadores en los datos de cada gráfico.":""} La duración, posición y objetivos pueden ser distintos.</p><div class="trend-legend"><span>${escapeHTML(compareFirst)}</span><span>${escapeHTML(secondName)}</span></div><div class="trend-grid">${trendCards(firstPairs,secondPairs,[compareFirst,secondName])}</div></section>`+
+    (teamMode?teamComparisonMarkup(firstPairs,secondPairs,compareFirst):comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Métricas del periodo"}));
 }
 function comparisonMarkup(rows,first,second,{showRadar=false,countUnit="sesión",valueTitle="Valores reales"}={}){
   const axes=rows.filter(row=>row.first.value!==null&&row.second.value!==null&&Math.max(row.first.value,row.second.value)>0);
@@ -674,7 +694,7 @@ function openPlayer(name){
   navigate("player",name);
 }
 $("player").addEventListener("change",e=>{selectedPlayer=e.target.value;render();});
-$("compareSecond").addEventListener("change",e=>{compareSecond=e.target.value;renderComparison();});
+$("compareSecond").addEventListener("change",e=>{compareTarget=e.target.value==="team"?"team":"player";if(compareTarget==="player")compareSecond=e.target.value.slice("player:".length);renderComparison();});
 $("comparePeriod").addEventListener("change",e=>{comparePeriod=e.target.value;renderComparison();});
 $("compareSession").addEventListener("change",e=>{compareSession=e.target.value;renderComparison();});
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
