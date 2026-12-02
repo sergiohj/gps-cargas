@@ -118,7 +118,8 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .compare-bar-line{grid-template-columns:minmax(60px,120px) minmax(0,1fr) auto}.compare-bar-value{min-width:60px}
 .scrim{position:fixed;inset:64px 0 0;background:rgba(0,0,0,.4);z-index:14;border:0;border-radius:0}
 .foot{margin-top:28px}.session-players td:first-child{min-width:140px}
-.trend-scroll{overflow-x:auto;margin-top:12px}.trend-chart{display:block;max-width:none}.trend-chart text{fill:var(--cp-text-muted);font-size:12px}.trend-chart line{stroke:var(--cp-border-strong)}.trend-chart polyline{fill:none;stroke:var(--cp-accent);stroke-width:3}.trend-chart circle{fill:var(--cp-accent)}.trend-table{margin-top:12px}.report-table td{text-align:left;white-space:normal;vertical-align:top}.report-table th{text-align:left}.report-table .player-link{margin-right:4px}
+.trend-scroll{overflow-x:auto;margin-top:12px}.trend-chart{display:block;max-width:none}.trend-chart text{fill:var(--cp-text-muted);font-size:12px}.trend-chart line{stroke:var(--cp-border-strong)}.trend-chart polyline{fill:none;stroke:var(--cp-accent);stroke-width:3}.trend-chart circle{fill:var(--cp-accent)}.trend-chart .second{stroke:var(--cp-link);stroke-dasharray:7 5}.trend-chart circle.second{fill:var(--cp-surface);stroke-width:3;stroke-dasharray:none}.trend-table{margin-top:12px}.report-table td{text-align:left;white-space:normal;vertical-align:top}.report-table th{text-align:left}.report-table .player-link{margin-right:4px}
+.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.profile-tabs [aria-selected="true"]{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent);font-weight:600}.trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;margin-top:16px}.trend-card{min-width:0}.trend-card h3{margin-bottom:4px}.trend-legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}.trend-legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--cp-accent);vertical-align:middle;margin-right:8px}.trend-legend span+span:before{border-top:3px dashed var(--cp-link)}
 @media(min-width:1000px){.metrics-panel{padding:0}.metric{padding:16px}}
 @media(max-width:1100px){.home-grid{grid-template-columns:1fr}.compare-visuals{grid-template-columns:1fr}.shell{padding:20px}.calendar-day{min-height:48px}}
 @media(max-width:760px){.app-header{padding:0 12px;gap:10px}.app-header .brand{font-size:13px}.header-actions{gap:8px}.header-actions .file-import{font-size:13px;padding:10px}.theme-label{display:none}.sidebar{width:250px}.shell{margin-left:8px;padding:16px;border-radius:12px}.workspace-scope{gap:12px}.workspace-scope .field{flex:1;min-width:120px}.hero{align-items:flex-start;gap:12px}.hero h1{font-size:24px}.grid{gap:10px}.metric{padding:12px}.metric .label{font-size:13px}.metric .value{font-size:23px}.home-grid{gap:16px}.card-head{gap:12px;flex-wrap:wrap}.player-cover h1{font-size:28px}.compare-bar-line{grid-template-columns:90px minmax(0,1fr) auto}.calendar-session{flex-wrap:wrap}.file-import{max-width:170px}.calendar-header strong{font-size:14px}.calendar-day{padding:5px 2px}.calendar-day span{font-size:11px}.table-wrap{max-width:100%}}
@@ -214,12 +215,18 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <div id="playerContent">
     <section class="card player-detail table-card" aria-label="Detalle del jugador">
       <h2>Datos clave</h2><dl class="player-detail-stats" id="playerDetailStats"></dl><p class="muted" id="playerSpeedScope"></p>
+    </section>
+    <div class="profile-tabs" role="tablist" aria-label="Secciones del perfil"><button id="evolutionTab" role="tab" aria-selected="true" aria-controls="evolutionPanel" tabindex="0">Evolución</button><button id="comparisonTab" role="tab" aria-selected="false" aria-controls="comparisonPanel" tabindex="-1">Comparativa</button></div>
+    <div id="evolutionPanel" role="tabpanel" aria-labelledby="evolutionTab">
+    <section aria-labelledby="trendTitle"><h2 id="trendTitle">Evolución por sesión</h2><p class="muted">Sesiones del jugador ordenadas por fecha y separadas de forma uniforme; cada punto corresponde a un archivo. Los huecos indican datos ausentes. La duración, la posición y los objetivos pueden variar entre sesiones. * Unidades y umbrales según la exportación.</p><div id="playerTrend" class="trend-grid"></div></section>
+    <section class="card player-detail table-card" aria-label="Resumen y sesiones del jugador">
       <h2>Resumen de valoración</h2><div id="playerAssessment"></div>
       <h3>Sesiones del jugador</h3>
       <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th><th>Vel. máx.*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
       <p class="muted" style="margin-top:14px">* Unidades según la exportación; confirma los umbrales y unidades con el proveedor antes de interpretar los datos.</p>
     </section>
-    <section class="card table-card" aria-labelledby="trendTitle"><div class="card-head"><div><h2 id="trendTitle">Evolución por sesión</h2><p class="muted">Sesiones del jugador ordenadas por fecha; cada punto corresponde a un archivo. Los huecos indican datos ausentes.</p></div><div class="field"><label for="trendMetric">Métrica</label><select id="trendMetric"><option value="max_speed">Velocidad máxima*</option><option value="sprints">Sprints</option><option value="total_distance">Distancia total (m)</option><option value="hsr">HSR (m)*</option><option value="hmld">HMLD*</option><option value="num_acc_expl">Aceleraciones</option><option value="num_dec_expl">Deceleraciones</option><option value="minute_distance">m/min*</option></select></div></div><div id="playerTrend" aria-live="polite"></div><p class="muted">La duración, la posición y los objetivos pueden variar entre sesiones. * Unidades y umbrales según la exportación.</p></section>
+    </div>
+    <div id="comparisonPanel" role="tabpanel" aria-labelledby="comparisonTab" hidden>
     <section class="card profile-comparison" aria-labelledby="compareTitle">
       <h2 id="compareTitle">Comparar con otro jugador</h2>
       <p class="muted" id="compareScope"></p><p class="muted">Carga media por sesión, intensidad media y mayor, menor y media de las velocidades máximas del periodo elegido.</p>
@@ -228,6 +235,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <div class="compare-controls"><div class="field"><label for="compareFirst">Jugador del perfil</label><select id="compareFirst" disabled></select></div><div class="field"><label for="compareSecond">Comparar con</label><select id="compareSecond"></select></div></div>
       <div id="compareResult" aria-live="polite"></div>
     </section>
+    </div>
     </div>
   </section>
   <section id="sessionComparePanel" data-page="sessionCompare" aria-labelledby="sessionCompareTitle" hidden>
@@ -451,20 +459,36 @@ function sessionExtremes(players,key){
 function playerTrendPairs(allSessions,name){
   return [...allSessions].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"es")).flatMap(session=>session.players.filter(p=>p.player===name).map(p=>({session,...p})));
 }
-function trendMarkup(pairs,key){
-  const [label,unit]=trendMetrics[key],available=pairs.filter(p=>p[key]!=null&&Number.isFinite(p[key]));
-  if(!available.length)return `<p class="empty">No hay datos de ${escapeHTML(label)} para este jugador.</p>`;
-  const width=Math.max(560,100+(pairs.length-1)*100),height=240,left=55,right=25,top=20,bottom=50,max=Math.max(...available.map(p=>p[key])),scale=max||1;
-  const x=i=>pairs.length===1?left+(width-left-right)/2:left+i*(width-left-right)/(pairs.length-1);
+function trendMarkup(pairs,key,otherPairs=null,names=[]){
+  const [label,unit]=trendMetrics[key],series=otherPairs===null?[pairs]:[pairs,otherPairs];
+  const entries=new Map();
+  series.forEach((items,index)=>items.forEach(p=>{
+    if(!entries.has(p.session.id))entries.set(p.session.id,{session:p.session,records:Array(series.length).fill(null)});
+    entries.get(p.session.id).records[index]=p;
+  }));
+  const rows=[...entries.values()].sort((a,b)=>a.session.date.localeCompare(b.session.date)||a.session.name.localeCompare(b.session.name,"es"));
+  const valid=p=>p?.[key]!=null&&Number.isFinite(p[key]);
+  const available=rows.flatMap(row=>row.records.filter(valid));
+  if(!available.length)return `<p class="empty">No hay datos de ${escapeHTML(label)} para ${otherPairs===null?"este jugador":"estos jugadores"} en el periodo.</p>`;
+  const width=Math.max(560,100+(rows.length-1)*100),height=240,left=55,right=25,top=20,bottom=50,max=Math.max(...available.map(p=>p[key])),scale=max||1;
+  const x=i=>rows.length===1?left+(width-left-right)/2:left+i*(width-left-right)/(rows.length-1);
   const y=value=>top+(height-top-bottom)*(1-value/scale);
-  let groups=[],group=[];
-  pairs.forEach((p,i)=>{if(p[key]==null||!Number.isFinite(p[key])){if(group.length)groups.push(group);group=[];}else group.push({p,i});});
-  if(group.length)groups.push(group);
-  const lines=groups.map(g=>`<polyline points="${g.map(({p,i})=>`${x(i)},${y(p[key])}`).join(" ")}"/>`).join("");
-  const points=groups.flat().map(({p,i})=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="5"><title>${escapeHTML(displayDate(p.session.date)+" · "+p.session.name+": "+fmtExact(p[key])+" "+unit)}</title></circle>`).join("");
-  const ticks=pairs.map((p,i)=>`<text x="${x(i)}" y="${height-24}" text-anchor="middle">${displayDate(p.session.date)}</text>`).join("");
-  const table=pairs.map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${fmtExact(p[key])} ${unit}</td></tr>`).join("");
-  return `<p class="muted">${available.length} de ${pairs.length} sesiones con dato · ${escapeHTML(label)}${unit?` (${unit})`:""}</p><div class="trend-scroll"><svg class="trend-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}"/><line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}"/><text x="${left-8}" y="${top+4}" text-anchor="end">${fmtExact(scale)}</text><text x="${left-8}" y="${height-bottom+4}" text-anchor="end">0</text>${lines}${points}${ticks}</svg></div><details class="trend-table"><summary>Ver datos del gráfico</summary><div class="table-wrap"><table><thead><tr><th>Fecha y sesión</th><th>${escapeHTML(label)}${unit?` (${unit})`:""}</th></tr></thead><tbody>${table}</tbody></table></div></details>`;
+  const plots=series.map((_,index)=>{
+    const groups=[];let group=[];
+    rows.forEach((row,i)=>{const p=row.records[index];if(!valid(p)){if(group.length)groups.push(group);group=[];}else group.push({p,i});});
+    if(group.length)groups.push(group);
+    const style=index?" class=\"second\"":"";
+    return groups.map(g=>`<polyline${style} points="${g.map(({p,i})=>`${x(i)},${y(p[key])}`).join(" ")}"/>`).join("")+
+      groups.flat().map(({p,i})=>`<circle${style} cx="${x(i)}" cy="${y(p[key])}" r="5"><title>${escapeHTML((names[index]?names[index]+" · ":"")+displayDate(p.session.date)+" · "+p.session.name+": "+fmtExact(p[key])+" "+unit)}</title></circle>`).join("");
+  }).join("");
+  const ticks=rows.map((row,i)=>`<text x="${x(i)}" y="${height-24}" text-anchor="middle">${displayDate(row.session.date)}</text>`).join("");
+  const table=rows.map(row=>`<tr><td>${displayDate(row.session.date)} · ${escapeHTML(row.session.name)}</td>${row.records.map(p=>`<td>${fmtExact(p?.[key])} ${unit}</td>`).join("")}</tr>`).join("");
+  const counts=series.map((_,i)=>`${names[i]?escapeHTML(names[i])+": ":""}${rows.filter(row=>valid(row.records[i])).length} de ${rows.length} sesiones con dato`).join(" · ");
+  const columns=series.map((_,i)=>`<th>${escapeHTML(names[i]||label)}${unit?` (${unit})`:""}</th>`).join("");
+  return `<p class="muted">${counts}</p><div class="trend-scroll"><svg class="trend-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}"/><line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}"/><text x="${left-8}" y="${top+4}" text-anchor="end">${fmtExact(scale)}</text><text x="${left-8}" y="${height-bottom+4}" text-anchor="end">0</text>${plots}${ticks}</svg></div><details class="trend-table"><summary>Ver datos del gráfico</summary><div class="table-wrap"><table><thead><tr><th>Fecha y sesión</th>${columns}</tr></thead><tbody>${table}</tbody></table></div></details>`;
+}
+function trendCards(pairs,otherPairs=null,names=[]){
+  return Object.entries(trendMetrics).map(([key,[label,unit]])=>`<article class="card trend-card"><h3>${escapeHTML(label)}${unit?` (${unit})`:""}</h3>${trendMarkup(pairs,key,otherPairs,names)}</article>`).join("");
 }
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
@@ -553,7 +577,7 @@ function renderPlayerDetail(){
   $("playerAssessment").innerHTML=`<p>${summary}</p><p class="muted">Comparación exploratoria de distancia, HSR y sprints: variaciones ≥50 % respecto a la mediana de hasta 5 sesiones anteriores, con al menos 3 valores. No es una valoración clínica ni mide el rendimiento por sí sola.</p>`+
     (alerts.length?`<ul>${alerts.map(a=>`<li>${displayDate(a.p.session.date)} · ${escapeHTML(metricLabels[a.key])}: ${a.delta>0?"+":""}${fmt(a.delta*100,0)} % frente a la mediana de ${a.n} sesiones previas.</li>`).join("")}</ul>`:"");
   $("playerSessions").innerHTML=[...pairs].reverse().map(p=>`<tr><td><button class="player-link" data-session="${escapeHTML(p.session.id)}">${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</button></td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td><td>${fmt(p.max_speed,1)}</td></tr>`).join("");
-  $("playerTrend").innerHTML=trendMarkup(pairs,$("trendMetric").value);
+  $("playerTrend").innerHTML=trendCards(pairs);
 }
 function renderRoster(){
   const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
@@ -609,7 +633,9 @@ function renderComparison(){
   if(names.length<2){$("compareResult").innerHTML='<p class="notice">Importa sesiones con al menos dos jugadores para comparar.</p>';return;}
   if(!names.includes(compareFirst)){ $("compareResult").innerHTML="";return; }
   if(compareFirst===compareSecond){$("compareResult").innerHTML='<p class="notice">Selecciona dos jugadores diferentes.</p>';return;}
-  $("compareResult").innerHTML=comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Métricas del periodo"});
+  const firstPairs=playerTrendPairs(selected,compareFirst),secondPairs=playerTrendPairs(selected,compareSecond);
+  $("compareResult").innerHTML=`<section aria-labelledby="compareTrendTitle"><h3 id="compareTrendTitle">Evolución por sesión</h3><p class="muted">Misma escala para ambos jugadores en cada métrica. Los huecos indican que el jugador no participó o no tiene dato; cada fecha corresponde a un archivo. Las sesiones están separadas de forma uniforme. La duración, posición y objetivos pueden ser distintos.</p><div class="trend-legend"><span>${escapeHTML(compareFirst)}</span><span>${escapeHTML(compareSecond)}</span></div><div class="trend-grid">${trendCards(firstPairs,secondPairs,[compareFirst,compareSecond])}</div></section>`+
+    comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Métricas del periodo"});
 }
 function comparisonMarkup(rows,first,second,{showRadar=false,countUnit="sesión",valueTitle="Valores reales"}={}){
   const axes=rows.filter(row=>row.first.value!==null&&row.second.value!==null&&Math.max(row.first.value,row.second.value)>0);
@@ -654,7 +680,13 @@ $("compareSession").addEventListener("change",e=>{compareSession=e.target.value;
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("sessionPlayers").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("sessionReport").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
-$("trendMetric").addEventListener("change",renderPlayerDetail);
+function selectProfileTab(selected,focus=false){
+  for(const name of ["evolution","comparison"]){const active=name===selected,tab=$(name+"Tab");tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;$(name+"Panel").hidden=!active;if(active&&focus)tab.focus();}
+}
+for(const name of ["evolution","comparison"]){
+  const tab=$(name+"Tab");tab.addEventListener("click",()=>selectProfileTab(name));
+  tab.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();selectProfileTab(e.key==="Home"?"evolution":e.key==="End"?"comparison":name==="evolution"?"comparison":"evolution",true);});
+}
 $("rosterList").addEventListener("click",e=>{const link=e.target.closest("[data-profile]");if(!link||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openPlayer(link.dataset.profile);});
 $("playerSessions").addEventListener("click",e=>{const button=e.target.closest("[data-session]");if(button)navigate("session",button.dataset.session);});
 for(const id of ["sessionCompareFirst","sessionCompareSecond"])$(id).addEventListener("change",e=>{if(id==="sessionCompareFirst")sessionCompareFirst=e.target.value;else sessionCompareSecond=e.target.value;renderSessionComparison();});

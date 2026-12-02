@@ -19,10 +19,10 @@ test("session extremes include ties and zero but exclude missing data", () => {
 
 test("player evolution orders sessions by date and name, keeps gaps and distinguishes same-day files", () => {
   const sessions = [
-    { date: "2026-10-02", name: "b.csv", players: [{ player: "A", max_speed: 30 }] },
-    { date: "2026-10-01", name: "first.csv", players: [{ player: "A", max_speed: 0 }] },
-    { date: "2026-10-02", name: "a.csv", players: [{ player: "A", max_speed: null }] },
-    { date: "2026-10-03", name: "other.csv", players: [{ player: "B", max_speed: 40 }] }
+    { id: "b", date: "2026-10-02", name: "b.csv", players: [{ player: "A", max_speed: 30 }] },
+    { id: "first", date: "2026-10-01", name: "first.csv", players: [{ player: "A", max_speed: 0 }] },
+    { id: "a", date: "2026-10-02", name: "a.csv", players: [{ player: "A", max_speed: null }] },
+    { id: "other", date: "2026-10-03", name: "other.csv", players: [{ player: "B", max_speed: 40 }] }
   ];
   const pairs = JSON.parse(run("JSON.stringify(playerTrendPairs(sessions,'A'))", { sessions }));
   assert.deepEqual(pairs.map(p => p.session.name), ["first.csv", "a.csv", "b.csv"]);
@@ -33,4 +33,21 @@ test("player evolution orders sessions by date and name, keeps gaps and distingu
   assert.match(markup, /a\.csv<\/td><td>—/);
   assert.match(run("trendMarkup(pairs,'sprints')", { pairs }), /No hay datos/);
   assert.equal(sessions[0].name, "b.csv");
+});
+
+test("comparison aligns both players by session, with gaps, shared scale and accessible values", () => {
+  const sessions = [
+    { id: "1", date: "2026-10-01", name: "first.csv", players: [{ player: "A", sprints: 0 }, { player: "B", sprints: 4 }] },
+    { id: "2", date: "2026-10-02", name: "second.csv", players: [{ player: "B", sprints: 8 }] },
+    { id: "3", date: "2026-10-02", name: "third.csv", players: [{ player: "A", sprints: 5 }, { player: "B", sprints: null }] }
+  ];
+  const markup = run("trendMarkup(playerTrendPairs(sessions,'A'),'sprints',playerTrendPairs(sessions,'B'),['A','B'])", { sessions });
+  assert.match(markup, /A: 2 de 3 sesiones con dato · B: 2 de 3 sesiones con dato/);
+  assert.match(markup, /second\.csv<\/td><td>— <\/td><td>8/);
+  assert.match(markup, /third\.csv<\/td><td>5 <\/td><td>—/);
+  assert.equal((markup.match(/<polyline/g) || []).length, 3);
+  assert.equal((markup.match(/<circle/g) || []).length, 4);
+  assert.match(markup, /class="second"/);
+  const cards = run("trendCards(playerTrendPairs(sessions,'A'))", { sessions });
+  assert.equal((cards.match(/class="card trend-card"/g) || []).length, 8);
 });
