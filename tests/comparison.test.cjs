@@ -53,3 +53,41 @@ test("session comparison distinguishes totals from per-player means and missing 
   assert.deepEqual(rows("total")[1].first, { value: 0, count: 1 });
   assert.deepEqual(rows("total")[1].second, { value: null, count: 0 });
 });
+
+test("player comparison shows greatest, least and mean session maxima rather than running speeds", () => {
+  const sessions = [25, 27, 26, 29, 28, null].map((speed, i) => ({
+    id: String(i), date: `2026-10-${String(i + 1).padStart(2, "0")}`,
+    players: [{ player: "A", max_speed: speed, average_speed: 5, minute_distance: 90 }, { player: "B", max_speed: null }]
+  }));
+  const rows = JSON.parse(vm.runInNewContext(`${helpers}\nJSON.stringify(comparisonRows(sessions,"A","B"))`, { sessions }));
+  const row = key => rows.find(r => r.key === key);
+  assert.deepEqual(row("max_speed").first, { value: 29, count: 5 });
+  assert.deepEqual(row("max_speed_min").first, { value: 25, count: 5 });
+  assert.deepEqual(row("max_speed_mean").first, { value: 27, count: 5 });
+  assert.deepEqual(row("minute_distance").first, { value: 90, count: 6 });
+  for (const key of ["max_speed", "max_speed_min", "max_speed_mean"]) {
+    assert.deepEqual(row(key).second, { value: null, count: 0 });
+  }
+  const single = JSON.parse(vm.runInNewContext(`${periods}\n${helpers}\nJSON.stringify(comparisonRows(sessionsInPeriod(sessions,"session","2"),"A","B"))`, { sessions }));
+  for (const key of ["max_speed", "max_speed_min", "max_speed_mean"]) {
+    assert.deepEqual(single.find(r => r.key === key).first, { value: 26, count: 1 });
+  }
+});
+
+test("session totals never add speeds or intensities and ignore unavailable values", () => {
+  const first = { players: [
+    { max_speed: 30, minute_distance: 100, hmld: 50 },
+    { max_speed: 0, minute_distance: 80, hmld: 30 },
+    { max_speed: null, minute_distance: null, hmld: null }
+  ] };
+  for (const mode of ["total", "average"]) {
+    const rows = JSON.parse(vm.runInNewContext(`${helpers}\nJSON.stringify(sessionComparisonRows(first,null,mode))`, { first, mode }));
+    const row = key => rows.find(r => r.key === key);
+    assert.deepEqual(row("max_speed").first, { value: 30, count: 2 });
+    assert.deepEqual(row("max_speed_mean").first, { value: 15, count: 2 });
+    assert.deepEqual(row("max_speed_min").first, { value: 0, count: 2 });
+    assert.deepEqual(row("minute_distance").first, { value: 90, count: 2 });
+    assert.deepEqual(row("hmld").first, { value: mode === "total" ? 80 : 40, count: 2 });
+    assert.deepEqual(row("max_speed_min").second, { value: null, count: 0 });
+  }
+});

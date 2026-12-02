@@ -109,6 +109,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .chart{min-height:0}.chart-row{font-size:13px}.session-title{overflow-wrap:anywhere}
 .player-cover{background:var(--cp-surface-soft);margin-top:20px}.player-cover h1{font-size:32px}.player-cover p{font-size:14px}
 .player-detail h2{margin-bottom:10px}.player-detail h3{margin-top:24px}.profile-comparison{margin-top:20px}
+@media(min-width:601px){.player-detail-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .roster-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
 .roster-item{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--cp-border);border-radius:10px;padding:16px;text-decoration:none;color:var(--cp-text)}
 .roster-item strong{display:block}.roster-item:hover{background:var(--cp-surface-soft)}.section-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
@@ -194,7 +195,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <h2>Acumulado de esta sesión</h2><p class="muted" style="margin-bottom:14px">Suma de todos los jugadores de este archivo, no de otras sesiones.</p>
       <div class="grid" id="sessionMetrics"></div>
       <div class="section-actions"><button id="analyzeSession">Analizar esta sesión</button><button id="compareThisSession">Comparar con otra sesión</button></div>
-      <section class="card table-card"><h2>Jugadores de la sesión</h2><p class="muted">Abre un jugador para ver su perfil y sus comparativas.</p><div class="table-wrap"><table class="session-players"><thead><tr><th>Jugador</th><th>Dorsal</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>Acel.</th><th>Decel.</th><th>HMLD*</th><th>m/min*</th><th>Vel. máx.*</th></tr></thead><tbody id="sessionPlayers"></tbody></table></div></section>
+      <section class="card table-card"><h2>Jugadores de la sesión</h2><p class="muted">Pulsa una columna para ordenar; vuelve a pulsarla para invertir el orden. Abre un jugador para ver su perfil y sus comparativas.</p><div class="table-wrap"><table class="session-players"><thead id="sessionPlayerHead"></thead><tbody id="sessionPlayers"></tbody></table></div></section>
     </div>
   </section>
   <section id="rosterPanel" data-page="roster" aria-labelledby="rosterTitle" hidden>
@@ -210,15 +211,15 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     </div>
     <div id="playerContent">
     <section class="card player-detail table-card" aria-label="Detalle del jugador">
-      <h2>Datos clave</h2><dl class="player-detail-stats" id="playerDetailStats"></dl>
+      <h2>Datos clave</h2><dl class="player-detail-stats" id="playerDetailStats"></dl><p class="muted" id="playerSpeedScope"></p>
       <h2>Resumen de valoración</h2><div id="playerAssessment"></div>
       <h3>Sesiones del jugador</h3>
-      <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Sesión</th><th>Distancia (m)</th><th>HSR (m)*</th><th>Sprints</th><th>HMLD*</th><th>Vel. máx.*</th></tr></thead><tbody id="playerSessions"></tbody></table></div>
       <p class="muted" style="margin-top:14px">* Unidades según la exportación; confirma los umbrales y unidades con el proveedor antes de interpretar los datos.</p>
     </section>
     <section class="card profile-comparison" aria-labelledby="compareTitle">
       <h2 id="compareTitle">Comparar con otro jugador</h2>
-      <p class="muted" id="compareScope"></p><p class="muted">Medias por sesión del periodo elegido.</p>
+      <p class="muted" id="compareScope"></p><p class="muted">Carga media por sesión, intensidad media y mayor, menor y media de las velocidades máximas del periodo elegido.</p>
       <div class="compare-controls"><div class="field"><label for="comparePeriod">Periodo</label><select id="comparePeriod"><option value="session">Una sesión</option><option value="7">7 días</option><option value="15">15 días</option><option value="30">Un mes (30 días)</option><option value="all" selected>Total de la temporada</option></select></div><div class="field"><label for="compareSession">Sesión de referencia</label><select id="compareSession"></select></div></div>
       <p class="muted" id="compareRange"></p>
       <div class="compare-controls"><div class="field"><label for="compareFirst">Jugador del perfil</label><select id="compareFirst" disabled></select></div><div class="field"><label for="compareSecond">Comparar con</label><select id="compareSecond"></select></div></div>
@@ -229,7 +230,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
   <section id="sessionComparePanel" data-page="sessionCompare" aria-labelledby="sessionCompareTitle" hidden>
     <div class="hero"><div><h1 id="sessionCompareTitle" tabindex="-1">Comparar sesiones</h1><p>Dos sesiones del equipo y temporada activos, en sus unidades originales.</p></div></div>
     <section class="card">
-      <div class="compare-controls"><div class="field"><label for="sessionCompareFirst">Primera sesión</label><select id="sessionCompareFirst"></select></div><div class="field"><label for="sessionCompareSecond">Segunda sesión</label><select id="sessionCompareSecond"></select></div><div class="field"><label for="sessionCompareMode">Medida</label><select id="sessionCompareMode"><option value="total">Acumulado de todos los jugadores</option><option value="average">Media por jugador con dato</option></select></div></div>
+      <div class="compare-controls"><div class="field"><label for="sessionCompareFirst">Primera sesión</label><select id="sessionCompareFirst"></select></div><div class="field"><label for="sessionCompareSecond">Segunda sesión</label><select id="sessionCompareSecond"></select></div><div class="field"><label for="sessionCompareMode">Medida de las métricas acumulables</label><select id="sessionCompareMode"><option value="total">Acumulado de todos los jugadores</option><option value="average">Media por jugador con dato</option></select></div></div>
       <div id="sessionCompareResult" aria-live="polite"></div>
     </section>
   </section>
@@ -252,6 +253,7 @@ const rawFields = ["total_distance","minute_distance","hsr","hsr_time","sprints"
 const metricLabels = {total_distance:"Distancia total",hsr:"HSR",sprints:"Sprints",hmld:"HMLD",num_acc_expl:"Aceleraciones",num_dec_expl:"Deceleraciones"};
 const metricUnits = {total_distance:"m",hsr:"m*",sprints:"",hmld:"",num_acc_expl:"",num_dec_expl:""};
 const playerColumns = [["name","Jugador"],["sessions","Sesiones"],["distance","Distancia (m)"],["hsr","HSR (m)*"],["sprints","Sprints"],["hmld","HMLD*"],["acc","Acel."],["dec","Decel."],["minute","m/min medio*"],["speed","Vel. máx.*"]];
+const sessionPlayerColumns = [["player","Jugador"],["dorsal","Dorsal"],["total_distance","Distancia (m)"],["hsr","HSR (m)*"],["sprints","Sprints"],["num_acc_expl","Acel."],["num_dec_expl","Decel."],["hmld","HMLD*"],["minute_distance","m/min*"],["max_speed","Vel. máx.*"]];
 const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n, decimals=0) => n == null || !Number.isFinite(n) ? "—" : new Intl.NumberFormat("es-ES",{maximumFractionDigits:decimals,minimumFractionDigits:decimals}).format(n);
@@ -324,6 +326,7 @@ function load() {
 }
 let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", comparePeriod="all", compareSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
 let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompareSecond="", sessionCompareMode="total";
+let sessionSortKey="player", sessionSortDirection="asc";
 let currentRoute={page:"home",id:""}, playerReturn="#roster", playerReturnScroll=0, calendarReturnScroll=0;
 const team=()=>organization.teams[teamIndex];
 const season=()=>team()?.seasons[seasonIndex];
@@ -398,16 +401,22 @@ const values = (rows,key)=>rows.map(r=>r[key]).filter(n=>n!=null);
 const sum = a=>a.reduce((x,y)=>x+y,0);
 const avg = a=>a.length?sum(a)/a.length:null;
 const median = a=>{const x=[...a].sort((a,b)=>a-b),mid=Math.floor(x.length/2);return x.length%2?x[mid]:(x[mid-1]+x[mid])/2;};
-const comparisonMetrics=[["total_distance","Distancia","m"],["hsr","HSR","m*"],["sprints","Sprints",""],["num_acc_expl","Aceleraciones",""],["num_dec_expl","Deceleraciones",""]];
+const comparisonMetrics=[["total_distance","Distancia","m"],["hsr","HSR","m*"],["sprints","Sprints",""],["num_acc_expl","Aceleraciones",""],["num_dec_expl","Deceleraciones",""],["hmld","HMLD*",""],["minute_distance","m/min medio*","m/min*","average"],["max_speed","Vel. máx. mayor*","","max"],["max_speed_min","Vel. máx. menor*","","min","max_speed"],["max_speed_mean","Media vel. máx.*","","average","max_speed"]];
+function comparisonValue(numbers,kind,mode){
+  if(!numbers.length)return null;
+  if(kind==="max")return Math.max(...numbers);
+  if(kind==="min")return Math.min(...numbers);
+  return mode==="total"&&kind!=="average"?sum(numbers):avg(numbers);
+}
 function comparisonRows(allSessions,first,second){
-  return comparisonMetrics.map(([key,label,unit])=>{
-    const calculate=name=>{const records=allSessions.flatMap(s=>s.players.filter(p=>p.player===name)),numbers=values(records,key);return {value:avg(numbers),count:numbers.length};};
+  return comparisonMetrics.map(([key,label,unit,kind,source=key])=>{
+    const calculate=name=>{const records=allSessions.flatMap(s=>s.players.filter(p=>p.player===name)),numbers=values(records,source);return {value:comparisonValue(numbers,kind,"average"),count:numbers.length};};
     return {key,label,unit,first:calculate(first),second:calculate(second)};
   });
 }
 function sessionComparisonRows(first,second,mode){
-  return comparisonMetrics.map(([key,label,unit])=>{
-    const calculate=session=>{const numbers=values(session?.players??[],key);return {value:numbers.length?(mode==="average"?avg(numbers):sum(numbers)):null,count:numbers.length};};
+  return comparisonMetrics.map(([key,label,unit,kind,source=key])=>{
+    const calculate=session=>{const numbers=values(session?.players??[],source);return {value:comparisonValue(numbers,kind,mode),count:numbers.length};};
     return {key,label,unit,first:calculate(first),second:calculate(second)};
   });
 }
@@ -416,6 +425,17 @@ function metricCards(rows,caption){
     const numbers=values(rows,key);
     return `<article class="card metric"><div class="label">${label}</div><div class="value">${fmt(numbers.length?sum(numbers):null)}${unit?` <small>${unit}</small>`:""}</div><div class="sub">${caption}</div></article>`;
   }).join("");
+}
+function sortedPlayerRows(rows,key,direction,nameKey="name"){
+  return [...rows].sort((a,b)=>{
+    const x=a[key],y=b[key],missingX=x==null||x==="",missingY=y==null||y==="";
+    if(missingX!==missingY)return missingX?1:-1;
+    const result=missingX?0:typeof x==="string"?x.localeCompare(y,"es",{numeric:key==="dorsal"}):x-y;
+    return (direction==="asc"?result:-result)||a[nameKey].localeCompare(b[nameKey],"es");
+  });
+}
+function sortableHeaders(columns,key,direction){
+  return `<tr>${columns.map(([column,label])=>`<th scope="col"${column===key?` aria-sort="${direction==="asc"?"ascending":"descending"}"`:""}><button class="sort-button" data-sort="${column}">${label} <span class="sort-indicator" aria-hidden="true">${column===key?(direction==="asc"?"↑":"↓"):""}</span></button></th>`).join("")}</tr>`;
 }
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
@@ -464,15 +484,10 @@ function render(){
   const minInput=$("valueMin"),maxInput=$("valueMax"),minValue=minInput.value===""?null:Number(minInput.value),maxValue=maxInput.value===""?null:Number(maxInput.value);
   const invalid=minInput.validity.badInput||maxInput.validity.badInput||(minValue!==null&&maxValue!==null&&minValue>maxValue);
   const rangeKey=$("valueMetric").value, hasRange=minValue!==null||maxValue!==null;
-  const visible=invalid?[]:playerRows.filter(row=>!hasRange||(row[rangeKey]!==null&&(minValue===null||row[rangeKey]>=minValue)&&(maxValue===null||row[rangeKey]<=maxValue)));
-  visible.sort((a,b)=>{
-    const x=a[sortKey],y=b[sortKey];if(x===null||y===null)return x===y?0:x===null?1:-1;
-    const result=typeof x==="string"?x.localeCompare(y,"es"):x-y;
-    return (sortDirection==="asc"?result:-result)||a.name.localeCompare(b.name,"es");
-  });
+  const visible=sortedPlayerRows(invalid?[]:playerRows.filter(row=>!hasRange||(row[rangeKey]!==null&&(minValue===null||row[rangeKey]>=minValue)&&(maxValue===null||row[rangeKey]<=maxValue))),sortKey,sortDirection);
   $("valueStatus").textContent=invalid?"Introduce límites numéricos válidos y un mínimo que no supere el máximo.":`El filtro de valores solo afecta a esta tabla · ${visible.length} de ${playerRows.length} jugadores.`;
   $("valueStatus").style.color=invalid?"var(--cp-danger)":"";
-  $("playerHead").innerHTML=`<tr>${playerColumns.map(([key,label])=>`<th scope="col"${key===sortKey?` aria-sort="${sortDirection==="asc"?"ascending":"descending"}"`:""}><button class="sort-button" data-sort="${key}">${label} <span class="sort-indicator" aria-hidden="true">${key===sortKey?(sortDirection==="asc"?"↑":"↓"):""}</span></button></th>`).join("")}</tr>`;
+  $("playerHead").innerHTML=sortableHeaders(playerColumns,sortKey,sortDirection);
   $("players").innerHTML=visible.length?visible.map(row=>`<tr><td class="player-name"><button class="player-link" data-player="${escapeHTML(row.name)}">${escapeHTML(row.name)}</button></td>${playerColumns.slice(1).map(([key])=>`<td>${fmt(row[key],key==="minute"||key==="speed"?1:0)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="10" class="empty">${invalid?"Corrige los límites para ver el detalle.":"No hay jugadores para estos filtros."}</td></tr>`;
   $("rawHead").innerHTML=`<tr><th>Sesión</th><th>Jugador</th><th>Dorsal</th>${rawFields.map(k=>`<th>${escapeHTML(k)}</th>`).join("")}</tr>`;
   $("rawRows").innerHTML=pairs.length?pairs.map(p=>`<tr><td>${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</td><td>${escapeHTML(p.player)}</td><td>${escapeHTML(p.dorsal)}</td>${rawFields.map(k=>`<td>${fmt(p[k],3)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${rawFields.length+3}" class="empty">Sin datos.</td></tr>`;
@@ -502,12 +517,13 @@ function renderPlayerDetail(){
   if(!pairs.length)return;
   const total=values(pairs,"total_distance"),hsr=values(pairs,"hsr"),speeds=values(pairs,"max_speed");
   const stat=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
-  $("playerDetailStats").innerHTML=stat("Sesiones",fmt(pairs.length))+stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} m`)+stat("HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} m*`)+stat("Velocidad máxima*",fmt(speeds.length?Math.max(...speeds):null,1));
+  $("playerDetailStats").innerHTML=stat("Sesiones",fmt(pairs.length))+stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} m`)+stat("HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} m*`)+stat("Mayor velocidad máxima*",fmt(comparisonValue(speeds,"max"),1))+stat("Menor velocidad máxima*",fmt(comparisonValue(speeds,"min"),1))+stat("Media de velocidades máximas*",fmt(comparisonValue(speeds,"average"),1));
+  $("playerSpeedScope").textContent=`Velocidad: ${speeds.length} de ${pairs.length} sesiones con dato max_speed. Se muestran la mayor, la menor y la media de esas máximas; no la velocidad mínima ni media de carrera.`;
   const {alerts,eligible}=playerSignals(pairs);
   const summary=!eligible?"Historial insuficiente para comparar con sesiones anteriores.":alerts.length?`${alerts.length} ${alerts.length===1?"señal de variación":"señales de variación"} para revisar en la temporada.`:"Sin señales de variación según el criterio disponible.";
   $("playerAssessment").innerHTML=`<p>${summary}</p><p class="muted">Comparación exploratoria de distancia, HSR y sprints: variaciones ≥50 % respecto a la mediana de hasta 5 sesiones anteriores, con al menos 3 valores. No es una valoración clínica ni mide el rendimiento por sí sola.</p>`+
     (alerts.length?`<ul>${alerts.map(a=>`<li>${displayDate(a.p.session.date)} · ${escapeHTML(metricLabels[a.key])}: ${a.delta>0?"+":""}${fmt(a.delta*100,0)} % frente a la mediana de ${a.n} sesiones previas.</li>`).join("")}</ul>`:"");
-  $("playerSessions").innerHTML=[...pairs].reverse().map(p=>`<tr><td><button class="player-link" data-session="${escapeHTML(p.session.id)}">${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</button></td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td></tr>`).join("");
+  $("playerSessions").innerHTML=[...pairs].reverse().map(p=>`<tr><td><button class="player-link" data-session="${escapeHTML(p.session.id)}">${displayDate(p.session.date)} · ${escapeHTML(p.session.name)}</button></td><td>${fmt(p.total_distance)}</td><td>${fmt(p.hsr)}</td><td>${fmt(p.sprints)}</td><td>${fmt(p.hmld)}</td><td>${fmt(p.max_speed,1)}</td></tr>`).join("");
 }
 function renderRoster(){
   const names=[...new Set(sessions.flatMap(s=>s.players.map(p=>p.player)))].sort((a,b)=>a.localeCompare(b,"es"));
@@ -524,7 +540,8 @@ function renderSessionDetail(){
   $("sessionEmpty").hidden=Boolean(s);$("sessionContent").hidden=!s;
   if(!s)return;
   $("sessionMetrics").innerHTML=metricCards(s.players,"Todos los jugadores de esta sesión");
-  $("sessionPlayers").innerHTML=s.players.map(p=>`<tr><td><button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button></td><td>${escapeHTML(p.dorsal)}</td>${["total_distance","hsr","sprints","num_acc_expl","num_dec_expl","hmld","minute_distance","max_speed"].map(key=>`<td>${fmt(p[key],["minute_distance","max_speed"].includes(key)?1:0)}</td>`).join("")}</tr>`).join("");
+  $("sessionPlayerHead").innerHTML=sortableHeaders(sessionPlayerColumns,sessionSortKey,sessionSortDirection);
+  $("sessionPlayers").innerHTML=sortedPlayerRows(s.players,sessionSortKey,sessionSortDirection,"player").map(p=>`<tr><td><button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button></td><td>${escapeHTML(p.dorsal)}</td>${sessionPlayerColumns.slice(2).map(([key])=>`<td>${fmt(p[key],["minute_distance","max_speed"].includes(key)?1:0)}</td>`).join("")}</tr>`).join("");
 }
 function renderSessionComparison(){
   if(!sessions.some(s=>s.id===sessionCompareFirst))sessionCompareFirst=sessions.at(-1)?.id??"";
@@ -535,8 +552,8 @@ function renderSessionComparison(){
   if(sessionCompareFirst===sessionCompareSecond){$("sessionCompareResult").innerHTML='<p class="notice">Selecciona dos sesiones diferentes.</p>';return;}
   const first=sessions.find(s=>s.id===sessionCompareFirst),second=sessions.find(s=>s.id===sessionCompareSecond);
   const label=s=>`${displayDate(s.date)} · ${s.name}`;
-  $("sessionCompareResult").innerHTML=`<p>${escapeHTML(label(first))}: <strong>${first.players.length} jugadores</strong><br>${escapeHTML(label(second))}: <strong>${second.players.length} jugadores</strong></p><p class="notice">${sessionCompareMode==="total"?"Acumulado de todos los jugadores de cada sesión. El número de participantes puede ser diferente.":"Media de los jugadores con dato disponible en cada sesión. No es necesariamente el mismo grupo de jugadores."} No se acumulan otras sesiones ni se aplican los filtros del análisis.</p>`+
-    comparisonMarkup(sessionComparisonRows(first,second,sessionCompareMode),label(first),label(second),{countUnit:"jugador",valueTitle:sessionCompareMode==="total"?"Acumulados de cada sesión":"Medias por jugador"});
+  $("sessionCompareResult").innerHTML=`<p>${escapeHTML(label(first))}: <strong>${first.players.length} jugadores</strong><br>${escapeHTML(label(second))}: <strong>${second.players.length} jugadores</strong></p><p class="notice">${sessionCompareMode==="total"?"Carga acumulada de todos los jugadores de cada sesión. El número de participantes puede ser diferente.":"Carga media de los jugadores con dato disponible en cada sesión. No es necesariamente el mismo grupo de jugadores."} Las velocidades e intensidades no se suman. No se acumulan otras sesiones ni se aplican los filtros del análisis.</p>`+
+    comparisonMarkup(sessionComparisonRows(first,second,sessionCompareMode),label(first),label(second),{countUnit:"jugador",valueTitle:"Métricas de cada sesión"});
 }
 function renderComparison(){
   if(!sessions.some(s=>s.id===compareSession))compareSession=sessions.at(-1)?.id??"";
@@ -557,7 +574,7 @@ function renderComparison(){
   if(names.length<2){$("compareResult").innerHTML='<p class="notice">Importa sesiones con al menos dos jugadores para comparar.</p>';return;}
   if(!names.includes(compareFirst)){ $("compareResult").innerHTML="";return; }
   if(compareFirst===compareSecond){$("compareResult").innerHTML='<p class="notice">Selecciona dos jugadores diferentes.</p>';return;}
-  $("compareResult").innerHTML=comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Valores medios por sesión"});
+  $("compareResult").innerHTML=comparisonMarkup(comparisonRows(selected,compareFirst,compareSecond),compareFirst,compareSecond,{showRadar:true,countUnit:"sesión",valueTitle:"Métricas del periodo"});
 }
 function comparisonMarkup(rows,first,second,{showRadar=false,countUnit="sesión",valueTitle="Valores reales"}={}){
   const axes=rows.filter(row=>row.first.value!==null&&row.second.value!==null&&Math.max(row.first.value,row.second.value)>0);
@@ -568,7 +585,7 @@ function comparisonMarkup(rows,first,second,{showRadar=false,countUnit="sesión"
     const rings=[0.25,0.5,0.75,1].map(scale=>`<polygon points="${axes.map((_,i)=>coords(i,145*scale)).join(" ")}" fill="none" stroke="var(--cp-border)"/>`).join("");
     const spokes=axes.map((row,i)=>{const [x,y]=point(i,185),anchor=x<290?"end":x>310?"start":"middle";return `<line x1="300" y1="240" x2="${point(i,145)[0]}" y2="${point(i,145)[1]}" stroke="var(--cp-border)"/><text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${escapeHTML(row.label)}</text>`;}).join("");
     const polygon=(key,color,dash)=>`<polygon points="${axes.map((row,i)=>coords(i,145*row[key].value/Math.max(row.first.value,row.second.value))).join(" ")}" fill="none" stroke="${color}" stroke-width="3"${dash?' stroke-dasharray="7 5"':""}/>`;
-    chart=`<div class="compare-chart"><svg viewBox="0 0 600 480" role="img" aria-label="Radar de medias por sesión normalizadas por métrica">${rings}${spokes}${polygon("first","var(--cp-accent)",false)}${polygon("second","var(--cp-link)",true)}</svg><div class="compare-legend"><span>${escapeHTML(first)}</span><span>${escapeHTML(second)}</span></div></div>`;
+    chart=`<div class="compare-chart"><svg viewBox="0 0 600 480" role="img" aria-label="Radar de métricas del periodo normalizadas por eje">${rings}${spokes}${polygon("first","var(--cp-accent)",false)}${polygon("second","var(--cp-link)",true)}</svg><div class="compare-legend"><span>${escapeHTML(first)}</span><span>${escapeHTML(second)}</span></div></div>`;
   }
   const cell=(value,unit)=>`${value.value===null?"—":`${fmt(value.value,1)} ${unit}`} <span class="muted">(${value.count} ${value.count===1?countUnit:countUnit==="sesión"?"sesiones":"jugadores"})</span>`;
   const bars=rows.map(row=>{
@@ -576,7 +593,7 @@ function comparisonMarkup(rows,first,second,{showRadar=false,countUnit="sesión"
     const bar=(name,data,style)=>`<div class="compare-bar-line"><span class="compare-bar-name" title="${escapeHTML(name)}">${escapeHTML(name)}</span><div class="compare-bar-track" aria-hidden="true"><div class="compare-bar ${style}" style="width:${data.value===null||max===0?0:data.value/max*100}%"></div></div><span class="compare-bar-value">${data.value===null?"—":`${fmt(data.value,1)} ${row.unit}`}</span></div>`;
     return `<div class="compare-bar-group"><strong>${escapeHTML(row.label)}${row.unit?` (${row.unit})`:""}</strong>${bar(first,row.first,"first")}${bar(second,row.second,"second")}</div>`;
   }).join("");
-  return `${showRadar?'<div class="compare-visuals"><section><h3>Radar de medias</h3><p class="muted">Cada eje se normaliza al mayor promedio de los dos jugadores; no es una referencia externa ni una valoración de rendimiento. Sin ejes incompletos o a cero.</p>'+chart+'</section>':""}<section><h3>Barras por métrica</h3><p class="muted">Valores reales. Cada pareja de barras comparte escala desde cero. No compares longitudes entre métricas diferentes.</p><div class="compare-bars">${bars}</div></section>${showRadar?"</div>":""}<h3>${valueTitle}</h3><div class="table-wrap"><table><thead><tr><th>Métrica</th><th>${escapeHTML(first)}</th><th>${escapeHTML(second)}</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeHTML(row.label)}</td><td>${cell(row.first,row.unit)}</td><td>${cell(row.second,row.unit)}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="margin-top:12px">Entre paréntesis: ${countUnit==="sesión"?"sesiones":"jugadores"} con dato disponible. La duración, el rol y el contexto pueden ser distintos. * Unidades y umbrales según la exportación.</p>`;
+  return `${showRadar?'<div class="compare-visuals"><section><h3>Radar del periodo</h3><p class="muted">Cada eje se normaliza al mayor valor de los dos jugadores; no es una referencia externa ni una valoración de rendimiento. Sin ejes incompletos o a cero.</p>'+chart+'</section>':""}<section><h3>Barras por métrica</h3><p class="muted">Valores reales. Cada pareja de barras comparte escala desde cero. No compares longitudes entre métricas diferentes.</p><div class="compare-bars">${bars}</div></section>${showRadar?"</div>":""}<h3>${valueTitle}</h3><div class="table-wrap"><table><thead><tr><th>Métrica</th><th>${escapeHTML(first)}</th><th>${escapeHTML(second)}</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeHTML(row.label)}</td><td>${cell(row.first,row.unit)}</td><td>${cell(row.second,row.unit)}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="margin-top:12px">Entre paréntesis: ${countUnit==="sesión"?"sesiones":"jugadores"} con dato disponible. Velocidad: mayor, menor y media de los valores max_speed de ${countUnit==="sesión"?"las sesiones del periodo":"los jugadores de cada sesión"}; no son la velocidad mínima ni media de carrera. El m/min es una media simple, no ponderada por duración. Los datos ausentes se muestran como —. La duración, el rol y el contexto pueden ser distintos. * Unidades y umbrales según la exportación.</p>`;
 }
 function renderAlerts(selected,pairs){
   const {alerts,eligible}=playerSignals(pairs);
@@ -612,6 +629,13 @@ $("valueMetric").addEventListener("change",render);
 for(const id of ["valueMin","valueMax"])$(id).addEventListener("input",render);
 $("clearValues").addEventListener("click",()=>{$("valueMin").value="";$("valueMax").value="";render();});
 $("playerHead").addEventListener("click",e=>{const button=e.target.closest("[data-sort]");if(!button)return;const key=button.dataset.sort;sortDirection=key===sortKey?(sortDirection==="asc"?"desc":"asc"):(key==="name"?"asc":"desc");sortKey=key;render();$(`playerHead`).querySelector(`[data-sort="${key}"]`).focus();});
+$("sessionPlayerHead").addEventListener("click",e=>{
+  const button=e.target.closest("[data-sort]");if(!button)return;
+  const key=button.dataset.sort;
+  sessionSortDirection=key===sessionSortKey?(sessionSortDirection==="asc"?"desc":"asc"):(key==="player"||key==="dorsal"?"asc":"desc");
+  sessionSortKey=key;renderSessionDetail();
+  $("sessionPlayerHead").querySelector(`[data-sort="${key}"]`).focus({preventScroll:true});
+});
 function scopeChanged(){setScope();if(currentRoute.page==="player")navigate("roster");else if(currentRoute.page==="session")navigate("home");else render();}
 for(const id of ["team","manageTeam"])$(id).addEventListener("change",e=>{teamIndex=Number(e.target.value);seasonIndex=0;scopeChanged();});
 for(const id of ["season","manageSeason"])$(id).addEventListener("change",e=>{seasonIndex=Number(e.target.value);scopeChanged();});
