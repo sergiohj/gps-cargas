@@ -41,3 +41,15 @@ test("a single-session comparison does not merge files on the same day", () => {
   const result = JSON.parse(vm.runInContext(`${periods}\nJSON.stringify(sessionsInPeriod(sessions,"session","b"))`, context));
   assert.deepEqual(result, [sessions[1]]);
 });
+
+test("session comparison distinguishes totals from per-player means and missing data from zero", () => {
+  const first = { players: [{ total_distance: 100, hsr: 0 }, { total_distance: 300, hsr: null }] };
+  const second = { players: [{ total_distance: 900, hsr: null }] };
+  const rows = mode => JSON.parse(vm.runInNewContext(`${helpers}\nJSON.stringify(sessionComparisonRows(first,second,"${mode}"))`, { first, second }));
+  assert.deepEqual(rows("total")[0].first, { value: 400, count: 2 });
+  assert.deepEqual(rows("total")[0].second, { value: 900, count: 1 });
+  assert.deepEqual(rows("average")[0].first, { value: 200, count: 2 });
+  assert.deepEqual(rows("average")[0].second, { value: 900, count: 1 });
+  assert.deepEqual(rows("total")[1].first, { value: 0, count: 1 });
+  assert.deepEqual(rows("total")[1].second, { value: null, count: 0 });
+});
