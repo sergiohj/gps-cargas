@@ -86,18 +86,21 @@ el RPC existente y su control de version. Los equipos compartidos no se pueden
 borrar ni editar. En modo local, el borrado se conserva sin recrear los datos
 predeterminados al recargar.
 
-**Pendiente en el proyecto remoto:** aplicar una sola vez
-`migrations/202612040002_delete_team.sql` desde el SQL Editor del proyecto
-`bhwmqclqfjqfayjjyorj`. No volver a ejecutar la migracion inicial.
+**Aplicada segun confirmacion del usuario (2026-12-04):**
+`migrations/202612040002_delete_team.sql` en el proyecto
+`bhwmqclqfjqfayjjyorj`. Una comprobacion REST sin autenticar, con destino nulo,
+confirma que el RPC existe y deniega el acceso anonimo (401, 42501).
+No se ha borrado ningun dato real en esa comprobacion. No volver a ejecutar
+esta migracion ni la inicial.
 La nueva funcion solo permite borrar al propietario con correo confirmado y con
 la version actual del equipo; las invitaciones se eliminan por la FK existente.
 No se amplian permisos directos DELETE ni se usan credenciales administrativas
 en la web. Sin esa migracion, la aplicacion comunica el requisito y no simula
-un borrado correcto. Ejecutar despues `tests/deletion.sql` completo:
+un borrado correcto. Queda por confirmar en remoto `tests/deletion.sql` completo:
 solo contiene datos sinteticos y termina en `ROLLBACK`.
 Las herramientas disponibles en esta sesion no incluyen `apply_migration`; no
-se ha utilizado `execute_sql` como sustituto para DDL ni se ha aplicado este cambio
-de esquema al proyecto remoto.
+se ha utilizado `execute_sql` como sustituto para DDL; el cambio remoto lo ha
+ejecutado el usuario.
 
 `gps_teams` guarda cada equipo y sus temporadas/CSV como JSONB privado. Se conserva
 el formato de analisis actual; perfiles e informes se siguen calculando desde los
