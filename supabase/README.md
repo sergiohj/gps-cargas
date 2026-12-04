@@ -16,6 +16,10 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 - `cloud-config.js` mantiene `enabled: false`. La web local conserva importacion CSV,
   analisis, perfiles, informes y almacenamiento original. No carga el SDK ni envia
   datos a Supabase mientras este desactivado.
+- Al activar Supabase, el acceso empieza en una pantalla independiente, sin menu:
+  login y registro alternan en el mismo formulario; una sesion autenticada carga
+  automaticamente la nube y abre Inicio. Compartir e importar datos locales estan
+  en Configuracion, no en la pantalla de acceso. No hay boton para recargar la nube.
 - Pages sigue usando `main` y `/`, en `https://sergiohj.github.io/gps-cargas/`.
   No se ha publicado esta integracion incompleta.
 

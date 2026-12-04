@@ -81,7 +81,31 @@ html[data-theme="dark"] {
 .player-link{border:0;padding:0;background:transparent;color:var(--cp-accent);font-weight:600;text-align:left}.player-cover{display:flex;align-items:center;gap:24px;padding:26px;margin:22px 0 14px;background:var(--cp-accent-soft);border-radius:16px}.player-avatar{display:grid;place-items:center;flex:none;width:112px;height:112px;border:1px dashed var(--cp-accent);border-radius:14px;color:var(--cp-accent);font-size:32px;font-weight:700}.player-cover h1{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}.player-cover p{margin-top:8px;color:var(--cp-text-muted)}.player-cover .player-context{color:var(--cp-accent);font-weight:600}.player-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.player-detail-stats dt{color:var(--cp-text-muted);font-size:12px}.player-detail-stats dd{margin:5px 0 0;font-size:22px;font-variant-numeric:tabular-nums}.player-detail h3{margin:18px 0 8px}.player-detail .table-wrap{margin-top:8px}@media(max-width:600px){.player-cover{gap:16px;padding:18px}.player-avatar{width:72px;height:72px;font-size:24px}.player-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .compare-controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.compare-chart{max-width:620px;margin:12px auto}.compare-chart svg{display:block;width:100%;height:auto}.compare-chart text{fill:var(--cp-text);font-size:14px}.compare-legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}.compare-legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--cp-accent);vertical-align:middle;margin-right:8px}.compare-legend span+span:before{border-top:3px dashed var(--cp-link)}.compare-bars{max-width:760px;margin:16px 0}.compare-bar-group{margin:18px 0}.compare-bar-line{display:grid;grid-template-columns:minmax(80px,160px) minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px}.compare-bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compare-bar-track{height:12px;background:var(--cp-surface-soft)}.compare-bar{height:100%;background:var(--cp-accent)}.compare-bar.second{background:var(--cp-link)}.compare-bar-value{min-width:72px;text-align:right;font-variant-numeric:tabular-nums}@media(max-width:500px){.compare-bar-line{grid-template-columns:minmax(60px,95px) minmax(0,1fr) auto}}
 [hidden]{display:none!important}
-html.cloud-starting #mainContent{visibility:hidden}
+html.cloud-starting body>*{visibility:hidden}
+html.cloud-auth-required .app-header,html.cloud-auth-required .sidebar,html.cloud-auth-required #menuScrim,html.cloud-auth-required #mainContent{display:none!important}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{width:min(100%,420px);padding:30px;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:32px;font-size:15px;font-weight:650;letter-spacing:.03em}
+.auth-brand .brand-icon{width:30px;height:30px;font-size:20px}
+.auth-card h1{font-size:26px;margin-bottom:6px}
+.auth-intro{color:var(--cp-text-muted);margin-bottom:26px}
+.auth-form{display:grid;gap:16px}
+.auth-form .field{min-width:0;gap:7px}
+.auth-form .field label{font-size:14px;color:var(--cp-text);font-weight:500}
+.auth-form input{width:100%;height:44px}
+.auth-submit{width:100%;height:44px;margin-top:3px}
+.auth-links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.auth-link{border:0;background:transparent;padding:4px 0;color:var(--cp-link);font-size:13px}
+.auth-link:hover{border-color:transparent;text-decoration:underline}
+.auth-status{min-height:0;margin:0 0 16px;color:var(--cp-text-muted);line-height:1.5}
+.auth-status:empty{display:none}
+.auth-status.error{color:var(--cp-danger)}
+.auth-confirmation{margin-top:16px;padding-top:14px;border-top:1px solid var(--cp-border)}
+.account-tools{margin-top:20px}
+.account-tools summary{cursor:pointer;font-weight:600}
+.account-tools p{margin:8px 0}
+.account-tools .organizer{margin-top:14px}
+@media(max-width:500px){.auth-screen{padding:18px}.auth-card{padding:24px 20px}.auth-brand{margin-bottom:26px}}
 body{line-height:1.5;font-variant-numeric:tabular-nums}
 a{color:var(--cp-accent);text-underline-offset:3px}
 button:disabled,select:disabled{cursor:not-allowed;color:var(--cp-text-muted)}
@@ -150,31 +174,32 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
   <p class="sidebar-note" id="storageNotice">Modo local. Tus CSV no se envían a ningún servidor.</p>
 </aside>
 <button id="menuScrim" class="scrim" aria-label="Cerrar menú" tabindex="-1" hidden></button>
-<main class="shell" id="mainContent">
-  <details class="card" id="cloudPanel">
-    <summary>Cuenta y almacenamiento privado</summary>
-    <p id="cloudStatus" role="status">Supabase pendiente de activación. El modo local sigue disponible.</p>
-    <div id="cloudControls" hidden>
-      <form id="authForm" class="organizer">
-        <div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"></div>
-        <div class="field"><label for="authPassword">Contraseña (mínimo 12 caracteres al registrarse)</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
-        <button type="submit">Entrar</button><button type="button" id="signUp">Registrarse</button>
-        <button type="button" id="recoverPassword">Recuperar contraseña</button><button type="button" id="resendConfirmation">Reenviar confirmación</button>
-      </form>
-      <div class="section-actions">
-        <button id="openCloud">Abrir / recargar nube</button><button id="signOut">Cerrar sesión</button>
-        <button id="openLocal">Abrir datos locales de este dispositivo</button>
-        <button id="copyLocal">Copiar un equipo local a mi cuenta</button>
-      </div>
-      <div id="localImport" hidden class="organizer"><div class="field"><label for="localImportTeam">Equipo local que se copiará como equipo nuevo (sin borrar el original)</label><select id="localImportTeam"></select></div><button id="confirmLocalImport">Confirmar copia a Supabase</button></div>
-      <form id="passwordForm" hidden class="organizer"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><button>Guardar nueva contraseña</button></form>
-      <form id="shareForm" class="organizer">
-        <div class="field"><label for="shareEmail">Compartir equipo seleccionado: solo lectura, correo verificado</label><input id="shareEmail" type="email" required maxlength="254"></div><button>Invitar</button>
-      </form>
-      <p class="muted">Solo el propietario puede editar y revocar. La invitación no envía correo: comunica al destinatario la URL de esta web; tras registrarse y confirmar su correo podrá aceptarla aquí. Las pendientes caducan a los 14 días.</p>
-      <div id="cloudInvitations"></div>
+<main class="auth-screen" id="authGate" hidden>
+  <section class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-brand"><span class="brand-icon" aria-hidden="true">◒</span><span>GPS / CARGA</span></div>
+    <h1 id="authTitle">Inicia sesión</h1>
+    <p id="authIntro" class="auth-intro">Accede a los equipos que tienes compartidos contigo.</p>
+    <p id="cloudStatus" class="auth-status" role="status" aria-live="polite"></p>
+    <form id="authForm" class="auth-form">
+      <div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="field"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
+      <button id="authSubmit" class="primary auth-submit" type="submit">Entrar</button>
+    </form>
+    <div class="auth-links">
+      <button type="button" class="auth-link" id="signUp">Crear cuenta</button>
+      <button type="button" class="auth-link" id="recoverPassword">¿Has olvidado la contraseña?</button>
     </div>
-  </details>
+    <details class="auth-confirmation">
+      <summary>¿No te llegó el correo de confirmación?</summary>
+      <button type="button" class="auth-link" id="resendConfirmation">Reenviar confirmación</button>
+    </details>
+    <form id="passwordForm" hidden class="auth-form" style="margin-top:20px">
+      <div class="field"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+      <button class="primary auth-submit">Guardar nueva contraseña</button>
+    </form>
+  </section>
+</main>
+<main class="shell" id="mainContent">
   <div class="workspace-scope" aria-label="Equipo y temporada activos"><div class="field"><label for="team">Equipo activo</label><select id="team"></select></div><div class="field"><label for="season">Temporada activa</label><select id="season"></select></div></div>
   <div id="message" class="message" role="status" aria-live="polite"></div>
   <section id="homePanel" data-page="home" aria-labelledby="homeTitle">
@@ -280,6 +305,23 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <div class="organizer"><div class="field"><label for="manageTeam">Equipo</label><select id="manageTeam"></select></div><div class="field"><label for="manageSeason">Temporada</label><select id="manageSeason"></select></div></div>
     <div class="organizer"><div class="field"><label for="newTeam">Crear equipo</label><div class="create-row"><input id="newTeam" maxlength="80" placeholder="Nombre del equipo"><button id="createTeam">Crear equipo</button></div></div><div class="field"><label for="newSeason">Crear temporada en el equipo seleccionado</label><div class="create-row"><input id="newSeason" maxlength="80" placeholder="Ej. 2026/27"><button id="createSeason">Crear temporada</button></div></div></div>
   </section>
+  <div id="cloudControls" hidden>
+    <details class="card account-tools" id="cloudPanel">
+      <summary>Cuenta y equipos compartidos</summary>
+      <div>
+        <div class="section-actions">
+          <button id="signOut">Cerrar sesión</button>
+          <button id="copyLocal">Importar un equipo guardado en este dispositivo</button>
+        </div>
+        <div id="localImport" hidden class="organizer"><div class="field"><label for="localImportTeam">Equipo local que se copiará como equipo nuevo; el original no se modifica</label><select id="localImportTeam"></select></div><button id="confirmLocalImport">Importar equipo</button></div>
+        <form id="shareForm" class="organizer">
+          <div class="field"><label for="shareEmail">Invitar por correo · acceso de solo lectura</label><input id="shareEmail" type="email" required maxlength="254"></div><button>Invitar</button>
+        </form>
+        <p class="muted">Solo el propietario puede editar y revocar el acceso. El destinatario debe confirmar ese correo en su cuenta. Las invitaciones pendientes caducan a los 14 días.</p>
+        <div id="cloudInvitations"></div>
+      </div>
+    </details>
+  </div>
   </section>
   <p class="foot">* Unidades y umbrales según la exportación; confírmalos con tu proveedor. El m/min es la media simple de los valores por sesión, no ponderada; los máximos no se suman. Las señales son exploratorias, no diagnósticos ni predicciones de lesión: contrasta duración, rol y contexto. En modo local los datos se guardan solo en este navegador; en modo nube se guardan en tu cuenta de Supabase. La copia de datos locales a la nube siempre requiere confirmación explícita.</p>
 </main>

@@ -3,28 +3,41 @@
   const config=window.GPS_CLOUD_CONFIG, app=window.GPSApp;
   if(!config?.enabled)return;
   const get=id=>document.getElementById(id);
-  const status=text=>{get("cloudStatus").textContent=text;};
+  const status=(text,error=false)=>{
+    get("cloudStatus").textContent=text;
+    get("cloudStatus").classList.toggle("error",error);
+    if(get("authGate").hidden)app.message(text,error);
+  };
+  const showAuth=()=>{document.documentElement.classList.add("cloud-auth-required");get("authGate").hidden=false;};
+  const showApp=()=>{get("authGate").hidden=true;document.documentElement.classList.remove("cloud-auth-required");};
+  let authMode="signin";
+  const setAuthMode=mode=>{
+    authMode=mode;
+    const signingUp=mode==="signup";
+    get("authTitle").textContent=signingUp?"Crea tu cuenta":"Inicia sesión";
+    get("authIntro").textContent=signingUp?"Regístrate para guardar tus equipos de forma privada.":"Accede a tus equipos y a los que han compartido contigo.";
+    get("authSubmit").textContent=signingUp?"Crear cuenta":"Entrar";
+    get("signUp").textContent=signingUp?"Ya tengo cuenta":"Crear cuenta";
+    get("authPassword").autocomplete=signingUp?"new-password":"current-password";
+    get("authPassword").minLength=signingUp?12:0;
+  };
+  showAuth();
+  get("authGate").hidden=false;
+  setAuthMode("signin");
   const clear=()=>{
     app.replace({teams:[]});
     get("cloudInvitations").replaceChildren();
     get("localImport").hidden=true;
     get("localImportTeam").replaceChildren();
-    for(const id of ["authEmail","authPassword","newPassword","shareEmail","newTeam","newSeason"])get(id).value="";
+    for(const id of ["authPassword","newPassword","shareEmail","newTeam","newSeason"])get(id).value="";
     get("storageNotice").textContent="Modo nube. Sin copia local de los datos de tu cuenta.";
   };
-  get("cloudPanel").open=true;
   let client, store, localSource=null, recovering=false;
   const guarded=action=>async event=>{
     event?.preventDefault();
     try {await action();}
-    catch(error){status(error.message);app.message(error.message,true);}
+    catch(error){status(error.message,true);}
   };
-  get("openLocal").addEventListener("click",guarded(async()=>{
-    store?.reset(store.user,false);
-    localSource=null;app.replace(app.localData());
-    get("storageNotice").textContent="Modo local de este dispositivo. No se envían CSV al servidor.";
-    status("Modo local. Abrir la nube no copiará estos datos.");
-  }));
   get("cloudControls").hidden=false;
   store=new CloudStore(null,clear);window.gpsCloud=store;store.reset(null);
   try {
@@ -63,36 +76,41 @@
         const data=await store.reload();store.assertEpoch(epoch);app.replace(data);
         await invitations();
         store.assertEpoch(epoch);
-        status(`Nube privada: ${user.email}. Los equipos compartidos son de solo lectura.`);
+        showApp();
+        status(`Conectado como ${user.email}. Los equipos compartidos son de solo lectura.`);
       }catch(error){if(epoch===store.epoch)store.reset(user);throw error;}
     }
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"){
         store.reset(null);recovering=false;localSource=null;get("passwordForm").hidden=true;
-        status("Sesión cerrada. Los datos de la cuenta se han retirado de la pantalla.");
+        get("authForm").hidden=false;get("authLinks").hidden=false;get("authEmail").value="";
+        setAuthMode("signin");showAuth();
+        status("Sesión cerrada.");
       }else if(event==="PASSWORD_RECOVERY"){
-        store.reset(session?.user??null);recovering=true;get("passwordForm").hidden=false;
+        store.reset(session?.user??null);recovering=true;showAuth();
+        get("authForm").hidden=true;get("authLinks").hidden=true;get("passwordForm").hidden=false;
         status("Introduce una nueva contraseña.");
       }else if(session?.user&&session.user.id!==store.user?.id){
         store.reset(session.user);
+        showAuth();
         // Do not await SDK calls inside its synchronous Auth callback.
         queueMicrotask(()=>guarded(openCloud)());
       }
     });
     get("authForm").addEventListener("submit",guarded(async()=>{
       const email=get("authEmail").value.trim(),password=get("authPassword").value;
+      if(authMode==="signup"){
+        if(password.length<12)throw Error("Usa una contraseña de al menos 12 caracteres.");
+        check(await client.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));
+        get("authPassword").value="";
+        status("Si el registro está permitido, recibirás un correo para confirmar tu cuenta.");
+        return;
+      }
       store.reset(null);check(await client.auth.signInWithPassword({email,password}));
       get("authPassword").value="";
       status("Sesión iniciada. Cargando equipos...");
     }));
-    get("signUp").addEventListener("click",guarded(async()=>{
-      if(!get("authForm").reportValidity())return;
-      const email=get("authEmail").value.trim(),password=get("authPassword").value;
-      if(password.length<12)throw Error("Usa una contraseña de al menos 12 caracteres.");
-      check(await client.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));
-      get("authPassword").value="";
-      status("Si el registro está permitido, recibirás la confirmación de correo. Revisa también spam.");
-    }));
+    get("signUp").addEventListener("click",()=>setAuthMode(authMode==="signup"?"signin":"signup"));
     get("recoverPassword").addEventListener("click",guarded(async()=>{
       if(!get("authEmail").reportValidity())return;
       check(await client.auth.resetPasswordForEmail(get("authEmail").value.trim(),{redirectTo:redirect}));
@@ -107,16 +125,16 @@
       if(!recovering)throw Error("Abre primero el enlace de recuperación.");
       check(await client.auth.updateUser({password:get("newPassword").value}));
       get("newPassword").value="";get("passwordForm").hidden=true;recovering=false;
-      status("Contraseña actualizada. Abre la nube para cargar tus equipos.");
+      get("authForm").hidden=false;get("authLinks").hidden=false;
+      setAuthMode("signin");status("Contraseña actualizada. Ya puedes iniciar sesión.");
     }));
-    get("openCloud").addEventListener("click",guarded(openCloud));
     get("signOut").addEventListener("click",guarded(async()=>{
+      showAuth();
       store.reset(null);localSource=null;
       // SDK signOut revokes refresh tokens, not already issued access JWTs.
       const result=await client.auth.signOut({scope:"global"});
       if(result.error)throw Error("La pantalla se ha limpiado, pero no se pudo cerrar la sesión en Auth; podría recuperarse al recargar. Reintenta el cierre: "+result.error.message);
-      get("authEmail").value="";get("shareEmail").value="";
-      status("Sesión cerrada. Los JWT ya emitidos caducan según la configuración de Auth.");
+      status("Sesión cerrada.");
     }));
     get("copyLocal").addEventListener("click",guarded(async()=>{
       if(!store.active||!store.user)throw Error("Abre primero tu cuenta en la nube.");
@@ -145,7 +163,7 @@
       get("shareEmail").value="";await invitations();
       status("Invitación de lectura creada. No se ha enviado correo: comunica la URL de esta web al destinatario.");
     }));
-    status("Inicia sesión o regístrate. Los datos locales no se copiarán automáticamente.");
+    status("");
     const {session}=check(await client.auth.getSession());
     if(session&&!recovering&&store.user?.id!==session.user.id)await openCloud();
   }catch(error){

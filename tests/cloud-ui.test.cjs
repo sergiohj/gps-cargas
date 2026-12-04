@@ -11,12 +11,14 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 async function start(failed=false){
   const elements=new Map(),local={teams:[{name:"Local synthetic",seasons:[]}]};
+  const rootClasses=new Set();
   let published,session=null,authCallback,rpcCount=0;
   const element=()=>({
     value:"",textContent:"",hidden:false,children:[],listeners:{},
     replaceChildren(){this.children=[];},
     append(child){this.children.push(child);},
     addEventListener(name,fn){this.listeners[name]=fn;},
+    classList:{toggle(){}},
     reportValidity:()=>true
   });
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);};
@@ -44,11 +46,13 @@ async function start(failed=false){
   const sdk={then:(resolve,reject)=>failed?reject(Error("SDK unavailable")):resolve({createClient:()=>client})};
   await vm.runInNewContext(source,{
     window,CloudStore,sdk,structuredClone,queueMicrotask,
-    document:{getElementById:get,createElement:element,documentElement:{classList:{remove(){}}}},
+    document:{getElementById:get,createElement:element,documentElement:{classList:{
+      add:name=>rootClasses.add(name),remove:name=>rootClasses.delete(name),contains:name=>rootClasses.has(name)
+    }}},
     location:{origin:"http://localhost",pathname:"/"}
   });
   return {
-    window,get,local,client,published:()=>published,rpcCount:()=>rpcCount,
+    window,get,local,client,published:()=>published,rpcCount:()=>rpcCount,rootClasses,
     login:async id=>{session={user:{id,email:id+"@example.invalid"}};authCallback("SIGNED_IN",session);await tick();},
     click:async id=>{await get(id).listeners.click({preventDefault(){}});await tick();}
   };
@@ -63,26 +67,43 @@ test("enabled cloud starts empty and anonymous saves cannot overwrite preserved 
   assert.equal(f.rpcCount(),0);
 });
 
-test("SDK failure stays fail closed until the user explicitly opens local data",async()=>{
+test("SDK failure keeps the login page visible without offering account data",async()=>{
   const f=await start(true);
   assert.match(f.get("cloudStatus").textContent,/SDK unavailable/);
-  assert.equal(f.window.gpsCloud.active,true);
-  await f.click("openLocal");
-  assert.equal(f.window.gpsCloud.active,false);
-  assert.deepEqual(f.published(),f.local);
+  assert.equal(f.get("authGate").hidden,false);
+  assert.equal(f.get("authForm").hidden,false);
+  assert.equal(f.rootClasses.has("cloud-auth-required"),true);
+  assert.deepEqual(f.published(),{teams:[]});
 });
 
 test("account switches and logout clear account data without importing local teams",async()=>{
   const f=await start();
   await f.login("A");
+  assert.equal(f.get("authGate").hidden,true);
+  assert.equal(f.rootClasses.has("cloud-auth-required"),false);
   assert.equal(f.published().teams[0].name,"Private A");
   await f.login("B");
   assert.equal(f.published().teams[0].name,"Private B");
   assert.equal(f.rpcCount(),0);
   await f.click("signOut");
   assert.deepEqual(f.published(),{teams:[]});
+  assert.equal(f.get("authGate").hidden,false);
+  assert.equal(f.rootClasses.has("cloud-auth-required"),true);
   assert.equal(f.window.gpsCloud.active,true);
   assert.equal(f.local.teams[0].name,"Local synthetic");
+});
+
+test("registration is a clean alternate state of the login form",async()=>{
+  const f=await start();
+  assert.equal(f.get("authTitle").textContent,"Inicia sesión");
+  assert.equal(f.get("authSubmit").textContent,"Entrar");
+  await f.click("signUp");
+  assert.equal(f.get("authTitle").textContent,"Crea tu cuenta");
+  assert.equal(f.get("authSubmit").textContent,"Crear cuenta");
+  assert.equal(f.get("authPassword").minLength,12);
+  await f.click("signUp");
+  assert.equal(f.get("authTitle").textContent,"Inicia sesión");
+  assert.equal(f.get("authPassword").minLength,0);
 });
 
 test("failed Auth logout clears data but explicitly warns that the session may return",async()=>{
