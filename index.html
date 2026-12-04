@@ -134,6 +134,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .calendar-session{align-items:flex-start;gap:12px}.calendar-session span{min-width:0;overflow-wrap:anywhere}.calendar-session button{flex:none;min-height:36px}.calendar-detail{margin:0}
 .summary-controls{margin:14px 0}.summary-heading{font-size:18px}.summary-section{margin-top:20px}
 .analysis-filters{margin:0 0 20px}.periods button[aria-pressed="true"]{font-weight:600;border-color:var(--cp-text);background:var(--cp-surface-soft)}
+.custom-date-range{display:flex;gap:12px;flex-wrap:wrap;flex-basis:100%;align-items:end}.custom-date-range .field{flex:0 1 220px;min-width:0}.custom-date-range p{flex-basis:100%;margin:0}
 .chart{min-height:0}.chart-row{font-size:13px}.session-title{overflow-wrap:anywhere}
 .player-cover{background:var(--cp-surface-soft);margin-top:20px}.player-cover h1{font-size:32px}.player-cover p{font-size:14px}
 .player-detail h2{margin-bottom:10px}.player-detail h3{margin-top:24px}.profile-comparison{margin-top:20px}
@@ -294,9 +295,14 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
   <section id="analysisPanel" data-page="analysis" aria-labelledby="analysisTitle" hidden>
   <div class="hero"><div><h1 id="analysisTitle" tabindex="-1">Análisis por periodo</h1><p>Acumulados del periodo; intensidad y máximos no se suman.</p></div></div>
   <section class="filters analysis-filters" aria-label="Filtros del análisis">
-    <div class="field" style="flex:2"><label>Horizonte temporal</label><div class="periods" id="periods"><button data-period="session" aria-pressed="true">Sesión</button><button data-period="7" aria-pressed="false">7 días</button><button data-period="15" aria-pressed="false">15 días</button><button data-period="30" aria-pressed="false">Un mes (30 días)</button><button data-period="all" aria-pressed="false">Toda la temporada</button></div></div>
-    <div class="field"><label for="session">Sesión de referencia</label><select id="session"></select></div>
+    <div class="field" style="flex:2"><label>Horizonte temporal</label><div class="periods" id="periods"><button data-period="session" aria-pressed="true">Sesión</button><button data-period="7" aria-pressed="false">7 días</button><button data-period="15" aria-pressed="false">15 días</button><button data-period="30" aria-pressed="false">Un mes (30 días)</button><button data-period="all" aria-pressed="false">Toda la temporada</button><button data-period="custom" aria-pressed="false" aria-controls="customDateRange">Fechas específicas</button></div></div>
+    <div class="field" id="sessionReferenceField"><label for="session">Sesión de referencia</label><select id="session"></select></div>
     <div class="field"><label for="player">Filtrar por jugador</label><select id="player"></select></div>
+    <div class="custom-date-range" id="customDateRange" hidden>
+      <div class="field"><label for="analysisStartDate">Día de inicio</label><input id="analysisStartDate" type="date" aria-describedby="customRangeStatus"></div>
+      <div class="field"><label for="analysisEndDate">Día de fin</label><input id="analysisEndDate" type="date" aria-describedby="customRangeStatus"></div>
+      <p class="muted" id="customRangeStatus" role="status"></p>
+    </div>
   </section>
   <div class="summary-line"><span id="range"></span><span id="scope"></span></div>
   <section aria-label="Acumulado del periodo y jugadores filtrados"><div class="grid" id="analysisMetrics"></div></section>
@@ -503,6 +509,7 @@ function load() {
 let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", comparePeriod="all", compareSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
 let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompareSecond="", sessionCompareMode="total", compareTarget="player";
 let sessionSortKey="player", sessionSortDirection="asc";
+let customStart="",customEnd="";
 let reportDraftSession="", reportSelection=[];
 let pendingDeletion=null;
 let currentRoute={page:"home",id:""}, playerReturn="#roster", playerReturnScroll=0, calendarReturnScroll=0;
@@ -531,6 +538,8 @@ function setScope(){
   closeDeletion();
   resetSessionReport();
   sessions=(season()?.files??[]).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));
+  const dates=sessions.map(s=>s.date).sort();
+  customStart=dates[0]??"";customEnd=dates.at(-1)??"";
   selectedPlayer="";selectedSession="";compareSession="";calendarDay="";profilePlayer="";sessionDetailId="";sessionCompareFirst="";sessionCompareSecond="";compareFirst="";compareSecond="";
   calendarMonth=sessions.length?sessions.map(s=>s.date).sort().at(-1).slice(0,7):new Date().toLocaleDateString("en-CA").slice(0,7);
 }
@@ -576,15 +585,26 @@ function refreshOptions(){
   $("player").innerHTML='<option value="">Todos los jugadores</option>'+names.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
   $("player").value=selectedPlayer;
 }
-function sessionsInPeriod(allSessions,range,referenceId){
+function sessionsInPeriod(allSessions,range,referenceId,startDate="",endDate=""){
+  if(range==="custom"){
+    if(dateRangeError(startDate,endDate))return [];
+    return allSessions.filter(s=>s.date>=startDate&&s.date<=endDate);
+  }
   if(range==="all")return allSessions;
   const reference=allSessions.find(s=>s.id===referenceId);if(!reference)return [];
   if(range==="session")return [reference];
   const end=Date.parse(reference.date+"T00:00:00Z"),start=end-(Number(range)-1)*86400000;
   return allSessions.filter(s=>{const d=Date.parse(s.date+"T00:00:00Z");return d>=start&&d<=end;});
 }
+function dateRangeError(start,end){
+  if(!start||!end)return "Selecciona el día de inicio y el día de fin.";
+  const valid=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
+  if(!valid(start)||!valid(end))return "Introduce dos fechas válidas.";
+  if(start>end)return "El día de inicio no puede ser posterior al día de fin.";
+  return "";
+}
 function selectedSessions(){
-  return sessionsInPeriod(sessions,period,selectedSession);
+  return sessionsInPeriod(sessions,period,selectedSession,customStart,customEnd);
 }
 const values = (rows,key)=>rows.map(r=>r[key]).filter(n=>n!=null);
 const sum = a=>a.reduce((x,y)=>x+y,0);
@@ -754,9 +774,15 @@ function render(){
   const pairs=selected.flatMap(s=>s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer).map(p=>({session:s,...p})));
   const names=[...new Set(pairs.map(p=>p.player))];
   const dates=selected.map(s=>s.date).sort();
-  $("range").textContent=dates.length?`${displayDate(dates[0])} — ${displayDate(dates.at(-1))} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`:"Sin sesiones en el periodo";
+  const custom=period==="custom",rangeError=custom?dateRangeError(customStart,customEnd):"";
+  $("customDateRange").hidden=!custom;$("sessionReferenceField").hidden=custom;
+  $("analysisStartDate").value=customStart;$("analysisEndDate").value=customEnd;
+  for(const id of ["analysisStartDate","analysisEndDate"])$(id).setAttribute("aria-invalid",String(Boolean(rangeError)));
+  $("customRangeStatus").textContent=rangeError||"Se incluyen ambos días y todas sus sesiones. El rango solo se aplica al equipo y temporada activos.";
+  $("customRangeStatus").className=rangeError?"message error":"muted";
+  $("range").textContent=custom?(rangeError?"Periodo personalizado no válido":`${displayDate(customStart)} — ${displayDate(customEnd)} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`):dates.length?`${displayDate(dates[0])} — ${displayDate(dates.at(-1))} · ${selected.length} ${selected.length===1?"sesión":"sesiones"}`:"Sin sesiones en el periodo";
   const reference=sessions.find(s=>s.id===selectedSession);
-  $("scope").textContent=`${names.length} ${names.length===1?"jugador":"jugadores"} · ${pairs.length} registros${reference?" · fecha de referencia: "+displayDate(reference.date):""}`;
+  $("scope").textContent=`${names.length} ${names.length===1?"jugador":"jugadores"} · ${pairs.length} registros${reference&&!custom?" · fecha de referencia: "+displayDate(reference.date):""}`;
   $("metricsSession").innerHTML=$("session").innerHTML||'<option value="">Sin sesiones</option>';
   $("metricsSession").value=selectedSession;
   const metricsMode=$("metricsMode").value,sessionTotals=metricsMode==="session",allTotals=metricsMode==="all";
@@ -770,7 +796,7 @@ function render(){
   $("metrics").innerHTML=metricCards(metricRows,metricCaption);
   $("analysisMetrics").innerHTML=metricCards(pairs,"Total del periodo y jugadores filtrados");
   $("homeScope").textContent=`${team()?.name??"Sin equipo"} · ${season()?.name??"Sin temporada"} · ${sessions.length} sesiones importadas`;
-  $("session").disabled=period==="all"||!sessions.length;
+  $("session").disabled=period==="all"||custom||!sessions.length;
   document.querySelectorAll("#periods button").forEach(button=>{const active=button.dataset.period===period;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
   const key=$("chartMetric").value;
   const data=selected.map(s=>({s,value:avg(values(s.players.filter(p=>!selectedPlayer||p.player===selectedPlayer),key))})).filter(x=>x.value!==null);
@@ -921,7 +947,17 @@ function renderAlerts(selected,pairs){
   if(!eligible){$("alerts").innerHTML=info+'<p class="muted" style="margin-top:12px">Historial insuficiente para calcular señales fiables. Importa más sesiones anteriores.</p>';return;}
   $("alerts").innerHTML=info+(alerts.length?alerts.map(a=>`<div class="alert"><strong>${escapeHTML(a.p.player)} · ${escapeHTML(metricLabels[a.key])}</strong><p>${displayDate(a.p.session.date)}: ${fmt(a.p[a.key],1)} frente a mediana ${fmt(a.med,1)} (${a.delta>0?"+":""}${fmt(a.delta*100,0)} %, ${a.n} sesiones previas). Revisar contexto y duración.</p></div>`).join(""):'<p class="muted" style="margin-top:12px">Sin señales con este criterio entre los registros con historial suficiente.</p>');
 }
-$("periods").addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(!b)return;period=b.dataset.period;render();});
+$("periods").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-period]");if(!b)return;
+  period=b.dataset.period;
+  if(period==="custom"&&!customStart&&!customEnd){
+    const dates=sessions.map(s=>s.date).sort();customStart=dates[0]??"";customEnd=dates.at(-1)??"";
+  }
+  render();
+});
+for(const id of ["analysisStartDate","analysisEndDate"])$(id).addEventListener("change",()=>{
+  customStart=$("analysisStartDate").value;customEnd=$("analysisEndDate").value;render();
+});
 $("session").addEventListener("change",e=>{selectedSession=e.target.value;render();});
 $("metricsSession").addEventListener("change",e=>{selectedSession=e.target.value;render();});
 $("metricsMode").addEventListener("change",render);

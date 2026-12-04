@@ -42,6 +42,30 @@ test("a single-session comparison does not merge files on the same day", () => {
   assert.deepEqual(result, [sessions[1]]);
 });
 
+test("custom periods include both dates and every file on those dates without using a reference session", () => {
+  const sessions = [
+    { id: "before", date: "2026-10-01" },
+    { id: "start-a", date: "2026-10-02" },
+    { id: "start-b", date: "2026-10-02" },
+    { id: "end", date: "2026-10-30" },
+    { id: "after", date: "2026-10-31" }
+  ];
+  const ids = (start, end) => JSON.parse(vm.runInNewContext(`${periods}\nJSON.stringify(sessionsInPeriod(sessions,"custom","missing",start,end).map(s=>s.id))`, { sessions, start, end }));
+  assert.deepEqual(ids("2026-10-02", "2026-10-30"), ["start-a", "start-b", "end"]);
+  assert.deepEqual(ids("2026-10-02", "2026-10-02"), ["start-a", "start-b"]);
+  assert.deepEqual(ids("2026-11-01", "2026-11-30"), []);
+  assert.deepEqual(sessions.map(s => s.id), ["before", "start-a", "start-b", "end", "after"]);
+});
+
+test("custom dates reject incomplete, reversed and impossible ranges with an explicit error", () => {
+  for (const [start, end] of [["", ""], ["2026-10-01", ""], ["", "2026-10-01"], ["2026-10-03", "2026-10-02"], ["2026-02-29", "2026-03-01"], ["invalid", "2026-10-01"]]) {
+    const result = JSON.parse(vm.runInNewContext(`${periods}\nJSON.stringify({error:dateRangeError(start,end),sessions:sessionsInPeriod([{date:"2026-10-02"}],"custom","",start,end)})`, { start, end }));
+    assert.ok(result.error);
+    assert.deepEqual(result.sessions, []);
+  }
+  assert.equal(vm.runInNewContext(`${periods}\ndateRangeError("2028-02-29","2028-03-01")`), "");
+});
+
 test("session comparison distinguishes totals from per-player means and missing data from zero", () => {
   const first = { players: [{ total_distance: 100, hsr: 0 }, { total_distance: 300, hsr: null }] };
   const second = { players: [{ total_distance: 900, hsr: null }] };

@@ -67,6 +67,17 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 
 ## Modelo de acceso y persistencia
 
+### Analisis por periodo
+
+En **Analisis por periodo**, **Fechas especificas** permite seleccionar dia de
+inicio y dia de fin, ambos incluidos. El filtro utiliza todas las sesiones del
+equipo y temporada activos cuyas fechas esten en ese intervalo, incluso varios
+archivos del mismo dia, y se combina con el filtro de jugador. Afecta a los
+acumulados del analisis, graficos y tablas; no cambia los informes de una sesion.
+Los rangos incompletos o invertidos muestran un aviso y no calculan resultados.
+Los periodos rapidos siguen disponibles. Al cambiar de equipo, temporada o
+usuario se restablecen las fechas al intervalo de las sesiones del contexto nuevo.
+
 ### Informes de sesion
 
 Desde una sesion, **Ver informe de la sesion** abre una pagina propia con medias,
