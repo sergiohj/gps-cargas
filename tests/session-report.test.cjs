@@ -36,7 +36,7 @@ test("report bars use the full-team reference for selected players, escape names
 test("unavailable report clears notes, selected players and all rendered account data",()=>{
   const nodes=new Map();
   const node=id=>{if(!nodes.has(id))nodes.set(id,{value:"private note",textContent:"private data",replaceChildren(){this.textContent="";}});return nodes.get(id);};
-  run("let reportDraftSession='old',reportSelection=['private']; renderSessionReport();",{
+  run("let reportDraftSession='old',reportSelection=['private'],reportSavedNotes='private note',reportNoteError='',reportNoteSave=null; renderSessionReport();",{
     sessions:[],sessionDetailId:"missing",document:{getElementById:node}
   });
   assert.equal(node("reportNotes").value,"");

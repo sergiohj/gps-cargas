@@ -345,7 +345,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
         <div class="report-charts" id="reportComparison" aria-live="polite"></div>
       </section>
       <section class="report-section" aria-labelledby="reportDataTitle"><h2 id="reportDataTitle">04 · Datos de la sesión</h2><div class="table-wrap"><table class="report-data"><caption>Todos los jugadores · — indica dato ausente, no cero. * Unidades y umbrales según la exportación.</caption><thead id="reportDataHead"></thead><tbody id="reportDataRows"></tbody></table></div></section>
-      <section class="report-section" aria-labelledby="reportNotesTitle"><h2 id="reportNotesTitle">05 · Notas del entrenador</h2><p class="muted report-no-print" id="reportNotesHelp">Se incluyen en el PDF, pero no se guardan en la cuenta. Se borran al cambiar de sesión, equipo, temporada o usuario, o al recargar.</p><label for="reportNotes" class="sr">Notas del entrenador</label><textarea class="report-notes report-no-print" id="reportNotes" maxlength="5000" aria-describedby="reportNotesHelp" placeholder="Objetivo de la sesión, minutos, posiciones y contexto…"></textarea><p class="report-notes-print" id="reportNotesPrint"></p></section>
+      <section class="report-section" aria-labelledby="reportNotesTitle"><h2 id="reportNotesTitle">05 · Notas del entrenador</h2><p class="muted report-no-print" id="reportNotesHelp">Pulsa Guardar notas para conservarlas con esta sesión. En modo nube se guardan en tu equipo de Supabase; en modo local, en este navegador. Solo el propietario puede modificarlas. Los cambios sin guardar se pierden al salir o recargar. El PDF incluye el texto actual.</p><label for="reportNotes" class="sr">Notas del entrenador</label><textarea class="report-notes report-no-print" id="reportNotes" maxlength="5000" aria-describedby="reportNotesHelp reportNotesStatus" placeholder="Objetivo de la sesión, minutos, posiciones y contexto…"></textarea><div class="section-actions report-no-print"><button class="primary" id="saveReportNotes" disabled>Guardar notas</button><p class="muted" id="reportNotesStatus" role="status"></p></div><p class="report-notes-print" id="reportNotesPrint"></p></section>
       <p class="muted report-footnote">Informe descriptivo, no una valoración clínica ni una predicción de lesión. Más volumen no implica mejor rendimiento: contrasta minutos, posición, rol y objetivos. Las medias son simples y excluyen datos ausentes; no están ponderadas por duración. Cada métrica utiliza su propia escala desde cero. * Confirma las unidades y los umbrales con tu proveedor antes de interpretar o compartir el informe.</p>
     </article>
   </section>
@@ -467,6 +467,11 @@ function number(raw) {
   if(!/^-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(value))throw Error(`Número no válido: ${value}`);
   return Number(value.replace(/\./g,"").replace(",","."));
 }
+function notesForFile(file){
+  const notes=file.notes??"";
+  if(typeof notes!=="string"||notes.length>5000)throw Error("Las notas de la sesión deben ser texto de hasta 5000 caracteres.");
+  return notes;
+}
 function parseSession(name,text){
   const date=isoDate(name); if(!date)throw Error("El nombre debe incluir una fecha válida DD-MM-AAAA o DD_MM_AAAA.");
   const rows=rowsOfCSV(text), header=rows.shift()?.map(x=>x.trim().toLowerCase());
@@ -498,7 +503,7 @@ function load() {
       if(typeof team.name!=="string"||!Array.isArray(team.seasons))throw Error("Equipo no válido");
       for(const season of team.seasons){
         if(typeof season.name!=="string"||!Array.isArray(season.files))throw Error("Temporada no válida");
-        season.files.forEach(f=>parseSession(f.name,f.csv));
+        season.files.forEach(f=>{parseSession(f.name,f.csv);notesForFile(f);});
       }
     }
     return data;
@@ -511,6 +516,7 @@ let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompare
 let sessionSortKey="player", sessionSortDirection="asc";
 let customStart="",customEnd="";
 let reportDraftSession="", reportSelection=[];
+let reportSavedNotes="",reportNoteError="",reportNoteSave=null;
 let pendingDeletion=null;
 let currentRoute={page:"home",id:""}, playerReturn="#roster", playerReturnScroll=0, calendarReturnScroll=0;
 const team=()=>organization.teams[teamIndex];
@@ -724,7 +730,58 @@ function sessionReportBars(players,key,label,referencePlayers=players){
 }
 function resetSessionReport(){
   reportDraftSession="";reportSelection=[];
+  reportSavedNotes="";reportNoteError="";
   $("reportNotes").value="";$("reportNotesPrint").textContent="";
+  $("reportNotes").readOnly=true;$("saveReportNotes").disabled=true;$("reportNotesStatus").textContent="";
+}
+function renderReportNotesState(){
+  const writable=Boolean(season()?.files.some(f=>f.name===reportDraftSession))&&(!window.gpsCloud?.active?!saveBlocked:window.gpsCloud.writable(team()));
+  const saving=reportNoteSave?.source===organization&&reportNoteSave.id===reportDraftSession;
+  const reloadRequired=Boolean(window.gpsCloud?.active&&window.gpsCloud.needsReload);
+  const dirty=$("reportNotes").value!==reportSavedNotes;
+  $("reportNotes").readOnly=!writable||saving;
+  $("saveReportNotes").disabled=!writable||saving||!dirty||reloadRequired;
+  $("saveReportNotes").textContent=saving?"Guardando…":"Guardar notas";
+  $("reportNotesStatus").textContent=reportNoteError||(saving?"Guardando notas…":!writable?"Notas de solo lectura.":reloadRequired?"Conserva el texto sin guardar y recarga la página antes de volver a guardar en la nube.":dirty?"Cambios sin guardar.":reportSavedNotes?"Notas guardadas con esta sesión.":"Sin notas guardadas.");
+  $("reportNotesStatus").className=reportNoteError||(reloadRequired&&!saving)?"message error":"muted";
+  $("reportNotesPrint").textContent=$("reportNotes").value||"Sin observaciones.";
+}
+async function saveSessionNotes(){
+  const id=sessionDetailId,file=season()?.files.find(f=>f.name===id);
+  if(!file||id!==reportDraftSession){setMessage("Abre el informe de una sesión disponible para guardar sus notas.",true);return;}
+  if(window.gpsCloud?.active&&!window.gpsCloud.writable(team())){
+    reportNoteError="El equipo compartido es de solo lectura.";renderReportNotesState();return;
+  }
+  if(reportNoteSave){setMessage("Hay un guardado de notas pendiente. Espera antes de continuar.",true);return;}
+  const text=$("reportNotes").value;
+  if(text===notesForFile(file))return;
+  if(text.length>5000){reportNoteError="Las notas no pueden superar los 5000 caracteres.";renderReportNotesState();return;}
+  const request={source:organization,id,t:teamIndex,s:seasonIndex,epoch:window.gpsCloud?.epoch};
+  const unchanged=()=>request.source===organization&&request.t===teamIndex&&request.s===seasonIndex&&request.epoch===window.gpsCloud?.epoch;
+  reportNoteSave=request;reportNoteError="";renderReportNotesState();
+  try{
+    const next=structuredClone(organization);
+    next.teams[request.t].seasons[request.s].files.find(f=>f.name===id).notes=text;
+    if(!await commitOrganization(next)){
+      if(unchanged()&&reportDraftSession===id)reportNoteError=window.gpsCloud?.active?"No se han confirmado los cambios. Conserva el texto y recarga antes de reintentar en la nube.":"No se pudieron guardar las notas. El borrador sigue aquí; revisa el almacenamiento del navegador antes de reintentar.";
+      return;
+    }
+    if(!unchanged()){
+      if(request.epoch===window.gpsCloud?.epoch&&window.gpsCloud?.active){
+        window.gpsCloud.needsReload=true;
+        setMessage("El contexto cambió durante el guardado. Recarga para comprobar las notas antes de continuar.",true);
+      }
+      return;
+    }
+    organization=next;
+    if(reportDraftSession===id){reportSavedNotes=text;$("reportNotes").value=text;}
+    render();
+  }catch(error){
+    if(unchanged()&&reportDraftSession===id){reportNoteError=error.message;setMessage(error.message,true);}
+  }finally{
+    if(reportNoteSave===request)reportNoteSave=null;
+    if(reportDraftSession&&request.epoch===window.gpsCloud?.epoch)renderReportNotesState();
+  }
 }
 function renderReportComparison(s){
   $("reportPlayerControls").innerHTML=Array.from({length:4},(_,i)=>`<div class="field"><label for="reportPlayer${i}">Jugador ${i+1}</label><select id="reportPlayer${i}" data-report-slot="${i}"><option value="">Sin seleccionar</option>${s.players.map(p=>`<option value="${escapeHTML(p.player)}"${reportSelection[i]===p.player?" selected":""}${reportSelection.includes(p.player)&&reportSelection[i]!==p.player?" disabled":""}>${escapeHTML(p.player)}</option>`).join("")}</select></div>`).join("");
@@ -746,6 +803,8 @@ function renderSessionReport(){
   }
   if(reportDraftSession!==s.id){
     resetSessionReport();reportDraftSession=s.id;reportSelection=s.players.slice(0,2).map(p=>p.player);
+    reportSavedNotes=notesForFile(season().files.find(f=>f.name===s.id));
+    $("reportNotes").value=reportSavedNotes;
   }
   $("reportTitle").textContent=`Sesión del ${displayDate(s.date)}`;
   $("reportScope").textContent=`${team().name} · ${season().name} · ${s.players.length} jugadores`;
@@ -760,7 +819,7 @@ function renderSessionReport(){
   renderReportComparison(s);
   $("reportDataHead").innerHTML=`<tr>${sessionPlayerColumns.map(([,label])=>`<th scope="col">${escapeHTML(label)}</th>`).join("")}</tr>`;
   $("reportDataRows").innerHTML=sortedPlayerRows(s.players,"player","asc","player").map(p=>`<tr>${sessionPlayerColumns.map(([key],i)=>`<${i?"td":"th scope=\"row\""}>${i<2?escapeHTML(p[key]):fmtExact(p[key])}</${i?"td":"th"}>`).join("")}</tr>`).join("");
-  $("reportNotesPrint").textContent=$("reportNotes").value||"Sin observaciones.";
+  renderReportNotesState();
 }
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
@@ -979,7 +1038,8 @@ $("reportPlayerControls").addEventListener("change",e=>{
   reportSelection[Number(slot)]=e.target.value;
   renderReportComparison(s);$("reportPlayer"+slot).focus({preventScroll:true});
 });
-$("reportNotes").addEventListener("input",()=>{$("reportNotesPrint").textContent=$("reportNotes").value||"Sin observaciones.";});
+$("reportNotes").addEventListener("input",()=>{reportNoteError="";renderReportNotesState();});
+$("saveReportNotes").addEventListener("click",saveSessionNotes);
 window.addEventListener("beforeprint",()=>document.body.classList.toggle("print-session-report",currentRoute.page==="sessionReport"&&!$("reportContent").hidden&&!document.documentElement.classList.contains("cloud-auth-required")));
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-session-report"));
 $("printSessionReport").addEventListener("click",()=>window.print());
@@ -1201,7 +1261,7 @@ window.GPSApp={
   localData:()=>load(),
   message:setMessage,
   replace(data){
-    for(const t of data.teams)for(const s of t.seasons)for(const f of s.files)parseSession(f.name,f.csv);
+    for(const t of data.teams)for(const s of t.seasons)for(const f of s.files){parseSession(f.name,f.csv);notesForFile(f);}
     organization=data;teamIndex=0;seasonIndex=0;setScope();setMessage("");
     playerReturn="#roster";playerReturnScroll=0;calendarReturnScroll=0;
     $("closePlayerDetail").href="#roster";$("closePlayerDetail").textContent="← Volver a jugadores";

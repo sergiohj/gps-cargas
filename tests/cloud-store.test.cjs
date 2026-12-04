@@ -28,6 +28,21 @@ test("authenticated cloud persistence round trips seasons without a local write"
   assert.equal(f.calls[0].args.expected_version,1);
 });
 
+test("saved session notes survive cloud reload without altering CSV data or other sessions",async()=>{
+  const f=fixture([{...row(),seasons:[{name:"2026",files:[
+    {name:"one.csv",csv:"synthetic CSV"},
+    {name:"two.csv",csv:"other CSV",notes:"Keep"}
+  ]}]}]),next=await f.store.reload();
+  next.teams[0].seasons[0].files[0].notes="Saved coach notes\nSecond line";
+  await f.store.save(next);
+  const files=(await f.store.reload()).teams[0].seasons[0].files;
+  assert.equal(files[0].notes,"Saved coach notes\nSecond line");
+  assert.equal(files[0].csv,"synthetic CSV");
+  assert.deepEqual(files[1],{name:"two.csv",csv:"other CSV",notes:"Keep"});
+  assert.equal(f.calls[0].name,"gps_save_team");
+  assert.equal(f.calls[0].args.expected_version,1);
+});
+
 test("anonymous and read-only users cannot initiate writes",async()=>{
   const f=fixture([row("b")]),next=await f.store.reload();
   next.teams[0].name="Changed";

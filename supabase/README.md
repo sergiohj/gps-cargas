@@ -85,9 +85,15 @@ barras de todos los jugadores, referencia de media del equipo, una comparativa d
 2 a 4 jugadores y tabla completa. Solo usa el archivo de la sesion activa, sin
 aplicar filtros del analisis ni mezclar otras temporadas.
 **Imprimir / Guardar PDF** utiliza el dialogo de impresion del navegador con A4,
-tema claro y sin navegacion ni controles. Las notas del entrenador se incluyen
-en la impresion, pero son un borrador en memoria: no se guardan en Supabase ni en
-el almacenamiento local y se limpian al cambiar de sesion, contexto o usuario.
+tema claro y sin navegacion ni controles. **Guardar notas** conserva el texto
+en `seasons[].files[].notes`, junto al nombre y CSV de esa sesion. En modo nube
+se utiliza el RPC existente `gps_save_team` y su control de version; no hace
+falta otra migracion. En modo local se guarda en el almacenamiento del navegador.
+Las notas guardadas se recuperan al reabrir el informe y las ven los usuarios
+con acceso al equipo; solo el propietario puede modificarlas. Los cambios sin
+guardar se limpian al cambiar de sesion, contexto o usuario, o al recargar.
+La impresion incluye el texto actual, incluso si todavia no se ha guardado.
+Un fallo de guardado no muestra exito ni instala el borrador como dato persistido.
 
 ### Borrado confirmado
 
