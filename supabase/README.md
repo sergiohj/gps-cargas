@@ -1,4 +1,4 @@
-# Supabase: activacion pendiente
+# Supabase: acceso privado
 
 Proyecto autorizado: `bhwmqclqfjqfayjjyorj`, URL
 `https://bhwmqclqfjqfayjjyorj.supabase.co`.
@@ -9,21 +9,24 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 
 - El endpoint publico de Auth indica registro abierto, proveedor email habilitado y
   confirmacion de correo obligatoria.
-- El MCP `supabase` exige autenticacion. No se pudo comprobar a que proyecto esta
-  conectado; no se aplico ningun esquema, ni se cambio Auth/SMTP/redirects.
+- El usuario aplico la migracion en el SQL Editor del proyecto autorizado y confirmo
+  que `tests/isolation.sql` se ejecuto completo sin errores. Las consultas anonimas
+  REST a ambas tablas fueron denegadas. El usuario probo el acceso real y confirmo
+  haber agregado la URL publicada a Auth antes de autorizar el despliegue.
+- No se han verificado independientemente las configuraciones administrativas
+  de Auth, SMTP ni todos los flujos de correo contra el proyecto remoto.
 - No existe `apply_migration` entre las herramientas expuestas. No usar `execute_sql`
   para eludir esa limitacion de DDL.
-- `cloud-config.js` mantiene `enabled: false`. La web local conserva importacion CSV,
-  analisis, perfiles, informes y almacenamiento original. No carga el SDK ni envia
-  datos a Supabase mientras este desactivado.
+- `cloud-config.js` activa Supabase con `enabled: true`. Los datos locales originales
+  se conservan; solo se copian a la nube mediante importacion explicita.
 - Al activar Supabase, el acceso empieza en una pantalla independiente, sin menu:
   login y registro alternan en el mismo formulario; una sesion autenticada carga
   automaticamente la nube y abre Inicio. Compartir e importar datos locales estan
   en Configuracion, no en la pantalla de acceso. No hay boton para recargar la nube.
 - Pages sigue usando `main` y `/`, en `https://sergiohj.github.io/gps-cargas/`.
-  No se ha publicado esta integracion incompleta.
+  La integracion esta habilitada para publicarse desde esa rama.
 
-## Pasos exactos para activar
+## Comprobaciones de configuracion y despliegue
 
 1. Iniciar sesion en el MCP `supabase` desde su accion **Sign in**, en
    **Customize > Installed** si es global, o **Settings > proyecto >
@@ -32,11 +35,10 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
    o en el dashboard que el proyecto es EXACTAMENTE `bhwmqclqfjqfayjjyorj`.
    Un nombre de base `postgres` o la publishable key no verifican el destino de
    una conexion administrativa.
-2. En `https://supabase.com/dashboard/project/bhwmqclqfjqfayjjyorj`, revisar
-   `migrations/202612040001_private_teams.sql`. Aplicar una sola vez con el gestor
-   de migraciones autorizado, o el SQL Editor de ESTE proyecto. El archivo incluye
-   transaccion; conservar el archivo como registro revisable. No recrear tablas
-   existentes ni usar `DROP` si hay colisiones: investigar primero.
+2. La migracion `migrations/202612040001_private_teams.sql` ya se aplico segun
+   confirmacion del usuario. No ejecutarla de nuevo sobre tablas existentes ni
+   usar `DROP`; para otro proyecto, revisar y aplicar una sola vez con el gestor
+   autorizado o el SQL Editor, previa verificacion exacta del proyecto.
 3. Ejecutar `tests/isolation.sql` en ese mismo proyecto. Solo utiliza identidades y
    nombres sinteticos `example.invalid` y termina en `ROLLBACK`. Si falla, ejecutar
    `ROLLBACK` antes de continuar. No probar con CSV ni usuarios reales.
@@ -54,11 +56,12 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 6. Ejecutar `npm ci --ignore-scripts` y `npm test`. Las pruebas PostgreSQL embebidas
    verifican SQL/RLS reales con un esquema Auth minimo; NO sustituyen la comprobacion
    de SMTP, las politicas/grants existentes ni la integracion REST del proyecto real.
-7. Solo despues de lo anterior cambiar `enabled` a `true` en `cloud-config.js`.
-   Probar dos cuentas verificadas y un anonimo contra el proyecto real: equipos
+7. `enabled` esta en `true` tras la prueba real y autorizacion del usuario.
+   Completar la comprobacion remota con dos cuentas verificadas y un anonimo: equipos
    privados, copia explicita, lectura compartida, invitacion previa al registro,
    revocacion, recarga persistente, escritura denegada y conflicto entre pestanas.
-   No activar si falla cualquier paso.
+   Las regresiones automatizadas cubren estos casos en PostgreSQL embebido; no se
+   afirma que todos ellos se hayan comprobado remotamente.
 8. Integrar el commit verificado en `main` con la cuenta GitHub `sergiohj` y publicar
    Pages; verificar el resultado en la URL anterior. No se ha solicitado PR.
 

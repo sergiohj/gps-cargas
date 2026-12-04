@@ -17,7 +17,6 @@ test("routes preserve names and filenames with reserved characters without accep
   assert.ok(route("#compare").error);
   assert.ok(route("#player/%E0%A4%A").error);
 });
-
 test("theme bootstrap honors valid explicit and saved preferences before system theme", () => {
   const theme = (search, saved, darkSystem, blocked = false) => {
     let result;
@@ -28,6 +27,7 @@ test("theme bootstrap honors valid explicit and saved preferences before system 
       console: { warn() {} },
       document: { documentElement: { setAttribute: (_, value) => { result = value; } } }
     });
+
     return result;
   };
   assert.equal(theme("?scoutTheme=light", "dark", true), "light");
@@ -36,4 +36,21 @@ test("theme bootstrap honors valid explicit and saved preferences before system 
   assert.equal(theme("", "light", true), "light");
   assert.equal(theme("?scoutTheme=invalid", null, true), "dark");
   assert.equal(theme("", null, false, true), "light");
+});
+
+test("navigation tracks the visible header edge when a banner is present or the page scrolls", () => {
+  const helper = html.slice(html.indexOf("function positionNavigation(){"), html.indexOf('window.addEventListener("scroll",positionNavigation'));
+  let rect = {height: 64, bottom: 101}, top = "";
+  const context = {
+    appHeader: { getBoundingClientRect: () => rect },
+    document: { documentElement: { style: { setProperty: (name, value) => { assert.equal(name,"--header-bottom"); top = value; } } } }
+  };
+  vm.runInNewContext(`${helper}\npositionNavigation()`,context);
+  assert.equal(top,"101px");
+  rect = {height:64,bottom:64};
+  vm.runInNewContext(`${helper}\npositionNavigation()`,context);
+  assert.equal(top,"64px");
+  rect = {height:0,bottom:0};
+  vm.runInNewContext(`${helper}\npositionNavigation()`,context);
+  assert.equal(top,"64px");
 });
