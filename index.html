@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPS · Panel de carga</title>
+<script src="cloud-config.js"></script>
+<script src="cloud-store.js" defer></script>
+<script src="cloud-ui.js" defer></script>
 <script>
   (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -78,6 +81,7 @@ html[data-theme="dark"] {
 .player-link{border:0;padding:0;background:transparent;color:var(--cp-accent);font-weight:600;text-align:left}.player-cover{display:flex;align-items:center;gap:24px;padding:26px;margin:22px 0 14px;background:var(--cp-accent-soft);border-radius:16px}.player-avatar{display:grid;place-items:center;flex:none;width:112px;height:112px;border:1px dashed var(--cp-accent);border-radius:14px;color:var(--cp-accent);font-size:32px;font-weight:700}.player-cover h1{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}.player-cover p{margin-top:8px;color:var(--cp-text-muted)}.player-cover .player-context{color:var(--cp-accent);font-weight:600}.player-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.player-detail-stats dt{color:var(--cp-text-muted);font-size:12px}.player-detail-stats dd{margin:5px 0 0;font-size:22px;font-variant-numeric:tabular-nums}.player-detail h3{margin:18px 0 8px}.player-detail .table-wrap{margin-top:8px}@media(max-width:600px){.player-cover{gap:16px;padding:18px}.player-avatar{width:72px;height:72px;font-size:24px}.player-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .compare-controls{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.compare-chart{max-width:620px;margin:12px auto}.compare-chart svg{display:block;width:100%;height:auto}.compare-chart text{fill:var(--cp-text);font-size:14px}.compare-legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}.compare-legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--cp-accent);vertical-align:middle;margin-right:8px}.compare-legend span+span:before{border-top:3px dashed var(--cp-link)}.compare-bars{max-width:760px;margin:16px 0}.compare-bar-group{margin:18px 0}.compare-bar-line{display:grid;grid-template-columns:minmax(80px,160px) minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:8px}.compare-bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compare-bar-track{height:12px;background:var(--cp-surface-soft)}.compare-bar{height:100%;background:var(--cp-accent)}.compare-bar.second{background:var(--cp-link)}.compare-bar-value{min-width:72px;text-align:right;font-variant-numeric:tabular-nums}@media(max-width:500px){.compare-bar-line{grid-template-columns:minmax(60px,95px) minmax(0,1fr) auto}}
 [hidden]{display:none!important}
+html.cloud-starting #mainContent{visibility:hidden}
 body{line-height:1.5;font-variant-numeric:tabular-nums}
 a{color:var(--cp-accent);text-underline-offset:3px}
 button:disabled,select:disabled{cursor:not-allowed;color:var(--cp-text-muted)}
@@ -143,10 +147,34 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <a href="#roster" data-view="roster"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Jugadores</a>
     <a href="#management" data-view="management"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Configuración</a>
   </nav>
-  <p class="sidebar-note">Datos locales de este navegador. Tus CSV no se envían a ningún servidor.</p>
+  <p class="sidebar-note" id="storageNotice">Modo local. Tus CSV no se envían a ningún servidor.</p>
 </aside>
 <button id="menuScrim" class="scrim" aria-label="Cerrar menú" tabindex="-1" hidden></button>
 <main class="shell" id="mainContent">
+  <details class="card" id="cloudPanel">
+    <summary>Cuenta y almacenamiento privado</summary>
+    <p id="cloudStatus" role="status">Supabase pendiente de activación. El modo local sigue disponible.</p>
+    <div id="cloudControls" hidden>
+      <form id="authForm" class="organizer">
+        <div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"></div>
+        <div class="field"><label for="authPassword">Contraseña (mínimo 12 caracteres al registrarse)</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
+        <button type="submit">Entrar</button><button type="button" id="signUp">Registrarse</button>
+        <button type="button" id="recoverPassword">Recuperar contraseña</button><button type="button" id="resendConfirmation">Reenviar confirmación</button>
+      </form>
+      <div class="section-actions">
+        <button id="openCloud">Abrir / recargar nube</button><button id="signOut">Cerrar sesión</button>
+        <button id="openLocal">Abrir datos locales de este dispositivo</button>
+        <button id="copyLocal">Copiar un equipo local a mi cuenta</button>
+      </div>
+      <div id="localImport" hidden class="organizer"><div class="field"><label for="localImportTeam">Equipo local que se copiará como equipo nuevo (sin borrar el original)</label><select id="localImportTeam"></select></div><button id="confirmLocalImport">Confirmar copia a Supabase</button></div>
+      <form id="passwordForm" hidden class="organizer"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><button>Guardar nueva contraseña</button></form>
+      <form id="shareForm" class="organizer">
+        <div class="field"><label for="shareEmail">Compartir equipo seleccionado: solo lectura, correo verificado</label><input id="shareEmail" type="email" required maxlength="254"></div><button>Invitar</button>
+      </form>
+      <p class="muted">Solo el propietario puede editar y revocar. La invitación no envía correo: comunica al destinatario la URL de esta web; tras registrarse y confirmar su correo podrá aceptarla aquí. Las pendientes caducan a los 14 días.</p>
+      <div id="cloudInvitations"></div>
+    </div>
+  </details>
   <div class="workspace-scope" aria-label="Equipo y temporada activos"><div class="field"><label for="team">Equipo activo</label><select id="team"></select></div><div class="field"><label for="season">Temporada activa</label><select id="season"></select></div></div>
   <div id="message" class="message" role="status" aria-live="polite"></div>
   <section id="homePanel" data-page="home" aria-labelledby="homeTitle">
@@ -253,7 +281,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <div class="organizer"><div class="field"><label for="newTeam">Crear equipo</label><div class="create-row"><input id="newTeam" maxlength="80" placeholder="Nombre del equipo"><button id="createTeam">Crear equipo</button></div></div><div class="field"><label for="newSeason">Crear temporada en el equipo seleccionado</label><div class="create-row"><input id="newSeason" maxlength="80" placeholder="Ej. 2026/27"><button id="createSeason">Crear temporada</button></div></div></div>
   </section>
   </section>
-  <p class="foot">* Unidades y umbrales según la exportación; confírmalos con tu proveedor. El m/min es la media simple de los valores por sesión, no ponderada; los máximos no se suman. Las señales son exploratorias, no diagnósticos ni predicciones de lesión: contrasta duración, rol y contexto. Los datos se guardan solo en este navegador; borrar sus datos los elimina.</p>
+  <p class="foot">* Unidades y umbrales según la exportación; confírmalos con tu proveedor. El m/min es la media simple de los valores por sesión, no ponderada; los máximos no se suman. Las señales son exploratorias, no diagnósticos ni predicciones de lesión: contrasta duración, rol y contexto. En modo local los datos se guardan solo en este navegador; en modo nube se guardan en tu cuenta de Supabase. La copia de datos locales a la nube siempre requiere confirmación explícita.</p>
 </main>
 <script>
 "use strict";
@@ -373,6 +401,11 @@ function renderOrganization(){
   for(const id of ["season","manageSeason"]){$(id).innerHTML=seasons;if(season())$(id).value=String(seasonIndex);}
   $("files").disabled=!season();
   $("gettingStarted").hidden=Boolean(season());
+  if(window.gpsCloud?.active){
+    const writable=window.gpsCloud.writable(team());
+    $("files").disabled=!season()||!writable;
+    $("createSeason").disabled=!writable;
+  }else $("createSeason").disabled=false;
 }
 function calendarRender(){
   if(!/^\d{4}-\d{2}$/.test(calendarMonth))calendarMonth=new Date().toISOString().slice(0,7);
@@ -584,7 +617,10 @@ function renderPlayerDetail(){
   $("playerDetailTitle").textContent=pairs.length?profilePlayer:"Jugador no disponible";
   $("playerAvatar").textContent=pairs.length?profilePlayer.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]??"").join("").toLocaleUpperCase("es"):"—";
   $("playerDetailScope").textContent=`${team()?.name??"Sin equipo"} · ${season()?.name??"Sin temporada"} · Toda la temporada`;
-  if(!pairs.length)return;
+  if(!pairs.length){
+    for(const id of ["playerDetailStats","playerSpeedScope","playerAssessment","playerSessions","playerTrend"])$(id).replaceChildren();
+    return;
+  }
   const total=values(pairs,"total_distance"),hsr=values(pairs,"hsr"),speeds=values(pairs,"max_speed");
   const stat=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
   $("playerDetailStats").innerHTML=stat("Sesiones",fmt(pairs.length))+stat("Distancia acumulada",`${fmt(total.length?sum(total):null)} m`)+stat("HSR acumulada",`${fmt(hsr.length?sum(hsr):null)} m*`)+stat("Mayor velocidad máxima*",fmt(comparisonValue(speeds,"max"),1))+stat("Menor velocidad máxima*",fmt(comparisonValue(speeds,"min"),1))+stat("Media de velocidades máximas*",fmt(comparisonValue(speeds,"average"),1));
@@ -609,7 +645,10 @@ function renderSessionDetail(){
   $("sessionTitle").textContent=s?`Sesión del ${displayDate(s.date)}`:"Sesión no disponible";
   $("sessionScope").textContent=s?`${team().name} · ${season().name} · ${s.name} · ${s.players.length} jugadores`:"";
   $("sessionEmpty").hidden=Boolean(s);$("sessionContent").hidden=!s;
-  if(!s)return;
+  if(!s){
+    for(const id of ["sessionMetrics","sessionReport","sessionPlayerHead","sessionPlayers"])$(id).replaceChildren();
+    return;
+  }
   $("sessionMetrics").innerHTML=metricCards(s.players,"Todos los jugadores de esta sesión");
   $("sessionReport").innerHTML=sessionPlayerColumns.slice(2).map(([key,label])=>{
     const result=sessionExtremes(s.players,key);
@@ -777,17 +816,21 @@ $("themeToggle").addEventListener("click",()=>{
   catch(error){console.warn("No se pudo guardar la preferencia de tema.",error);setMessage("El tema ha cambiado, pero el navegador no permite guardar la preferencia.",true);}
 });
 window.addEventListener("hashchange",applyRoute);
-$("createTeam").addEventListener("click",()=>{
+$("createTeam").addEventListener("click",async()=>{
+  const epoch=window.gpsCloud?.epoch;
   const name=$("newTeam").value.trim();if(!name){setMessage("Introduce un nombre de equipo.",true);return;}
   if(organization.teams.some(t=>t.name.toLocaleLowerCase("es")===name.toLocaleLowerCase("es"))){setMessage("Ya existe un equipo con ese nombre.",true);return;}
-  const next=structuredClone(organization);next.teams.push({name,seasons:[]});if(!persist(next))return;
+  const next=structuredClone(organization);next.teams.push({name,seasons:[]});if(!await commitOrganization(next))return;
+  if(epoch!==window.gpsCloud?.epoch)return;
   organization=next;teamIndex=next.teams.length-1;seasonIndex=0;$("newTeam").value="";setScope();setMessage("Equipo creado. Añade una temporada para importar sesiones.");render();
 });
-$("createSeason").addEventListener("click",()=>{
+$("createSeason").addEventListener("click",async()=>{
+  const epoch=window.gpsCloud?.epoch;
   const name=$("newSeason").value.trim();if(!name){setMessage("Introduce un nombre de temporada.",true);return;}
   if(!team()){setMessage("Crea o selecciona primero un equipo.",true);return;}
   if(team().seasons.some(s=>s.name.toLocaleLowerCase("es")===name.toLocaleLowerCase("es"))){setMessage("Ya existe una temporada con ese nombre en este equipo.",true);return;}
-  const next=structuredClone(organization);next.teams[teamIndex].seasons.push({name,files:[]});if(!persist(next))return;
+  const next=structuredClone(organization);next.teams[teamIndex].seasons.push({name,files:[]});if(!await commitOrganization(next))return;
+  if(epoch!==window.gpsCloud?.epoch)return;
   organization=next;seasonIndex=team().seasons.length-1;$("newSeason").value="";setScope();setMessage("Temporada creada. Ya puedes importar sesiones.");render();
 });
 $("prevMonth").addEventListener("click",()=>shiftMonth(-1));
@@ -802,23 +845,46 @@ $("calendar").addEventListener("click",e=>{
 $("calendarDetail").addEventListener("click",e=>{if(e.target.closest("[data-import]")){$("files").click();return;}const button=e.target.closest("[data-session]");if(!button)return;calendarReturnScroll=window.scrollY;navigate("session",button.dataset.session);});
 $("files").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";if(!files.length)return;
-  const importTeam=teamIndex,importSeason=seasonIndex;
+  const importTeam=teamIndex,importSeason=seasonIndex,importEpoch=window.gpsCloud?.epoch;
   const incoming=[],errors=[];
   for(const file of files){try{const csv=await file.text(),s=parseSession(file.name,csv);s.csv=csv;incoming.push(s);}catch(err){errors.push(`${file.name}: ${err.message}`);}}
-  if(importTeam!==teamIndex||importSeason!==seasonIndex){setMessage("Has cambiado de equipo o temporada durante la importación. Vuelve a seleccionar los archivos.",true);return;}
+  if(importTeam!==teamIndex||importSeason!==seasonIndex||importEpoch!==window.gpsCloud?.epoch){setMessage("Has cambiado de sesión, equipo o temporada durante la importación. Vuelve a seleccionar los archivos.",true);return;}
   if(errors.length){setMessage(`No se importó ningún archivo. ${errors.join(" · ")}`,true);return;}
   if(new Set(incoming.map(s=>s.id)).size!==incoming.length){setMessage("No se importó ningún archivo: hay nombres duplicados en la selección.",true);return;}
   const current=new Set(sessions.map(s=>s.id));const duplicates=incoming.filter(s=>current.has(s.id));
   if(duplicates.length){setMessage(`No se importó ningún archivo: ya existe ${duplicates.map(s=>s.name).join(", ")}.`,true);return;}
   if(!season()){setMessage("Selecciona una temporada antes de importar.",true);return;}
-  const next=structuredClone(organization);next.teams[teamIndex].seasons[seasonIndex].files.push(...incoming.map(s=>({name:s.name,csv:s.csv})));if(!persist(next))return;
+  const next=structuredClone(organization);next.teams[teamIndex].seasons[seasonIndex].files.push(...incoming.map(s=>({name:s.name,csv:s.csv})));if(!await commitOrganization(next))return;
+  if(importEpoch!==window.gpsCloud?.epoch)return;
   organization=next;sessions=(season().files).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));const latest=incoming.sort((a,b)=>a.date.localeCompare(b.date)).at(-1);selectedSession=latest.id;calendarMonth=latest.date.slice(0,7);calendarDay=latest.date;setMessage(`${incoming.length} ${incoming.length===1?"sesión importada y guardada":"sesiones importadas y guardadas"} en esta temporada.`);render();
 });
+async function commitOrganization(next){
+  if(!window.gpsCloud?.active)return persist(next);
+  const t=teamIndex,s=seasonIndex;
+  try {
+    await window.gpsCloud.save(next);
+    if(t!==teamIndex||s!==seasonIndex){window.gpsCloud.needsReload=true;throw Error("Cambió la selección durante el guardado; los cambios enviados pueden haberse guardado.");}
+    return true;
+  }
+  catch(error){setMessage(error.message+" No se guardó una copia local. Recarga la nube antes de reintentar.",true);return false;}
+}
 ensureDefaultOrganization();
 setScope();
 renderThemeControl();
 setMenu(!mobileMenu.matches);
 applyRoute();
+window.GPSApp={
+  selectedTeam:()=>team(),
+  localData:()=>load(),
+  message:setMessage,
+  replace(data){
+    for(const t of data.teams)for(const s of t.seasons)for(const f of s.files)parseSession(f.name,f.csv);
+    organization=data;teamIndex=0;seasonIndex=0;setScope();setMessage("");
+    playerReturn="#roster";playerReturnScroll=0;calendarReturnScroll=0;
+    $("closePlayerDetail").href="#roster";$("closePlayerDetail").textContent="← Volver a jugadores";
+    history.replaceState(null,"",location.pathname+location.search+"#home");applyRoute();
+  }
+};
 </script>
 </body>
 </html>
