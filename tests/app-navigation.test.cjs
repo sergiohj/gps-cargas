@@ -12,6 +12,7 @@ test("routes preserve names and filenames with reserved characters without accep
   const name = "Prueba / A #1 & B";
   assert.deepEqual(route("#player/" + encodeURIComponent(name)), { page: "player", id: name });
   assert.deepEqual(route("#session/" + encodeURIComponent("sesión 01-10-2026.csv")), { page: "session", id: "sesión 01-10-2026.csv" });
+  assert.deepEqual(route("#sessionReport/" + encodeURIComponent("sesión / A #1.csv")), { page: "sessionReport", id: "sesión / A #1.csv" });
   assert.deepEqual(route(""), { page: "home", id: "" });
   assert.equal(route("#compare").page, "home");
   assert.ok(route("#compare").error);

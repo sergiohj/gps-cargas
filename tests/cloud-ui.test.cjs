@@ -46,7 +46,7 @@ async function start(failed=false){
   const sdk={then:(resolve,reject)=>failed?reject(Error("SDK unavailable")):resolve({createClient:()=>client})};
   await vm.runInNewContext(source,{
     window,CloudStore,sdk,structuredClone,queueMicrotask,
-    document:{getElementById:get,createElement:element,documentElement:{classList:{
+    document:{addEventListener(){},getElementById:get,createElement:element,documentElement:{classList:{
       add:name=>rootClasses.add(name),remove:name=>rootClasses.delete(name),contains:name=>rootClasses.has(name)
     }}},
     location:{origin:"http://localhost",pathname:"/"}

@@ -95,3 +95,52 @@ test("network ambiguity blocks automatic retry to avoid duplicate imports",async
   await assert.rejects(f.store.save(next),/network unavailable/);
   await assert.rejects(f.store.save(next),/Recarga/);
 });
+
+test("team deletion uses an owner-only versioned RPC and removes only the target cache row",async()=>{
+  const f=fixture([row(),{...row(),id:"other"}]);
+  const next=await f.store.reload();
+  f.client.rpc=async(name,args)=>{
+    assert.equal(name,"gps_delete_team");
+    assert.deepEqual(args,{target:"team",expected_version:1});
+    return {data:true};
+  };
+  await f.store.deleteTeam(next.teams[0]);
+  assert.deepEqual(f.store.rows.map(r=>r.id),["other"]);
+  assert.equal(f.store.needsReload,false);
+});
+
+test("season deletion preserves other seasons and uses the existing versioned team save",async()=>{
+  const initial={...row(),seasons:[{name:"Remove",files:[]},{name:"Keep",files:[]}]};
+  const f=fixture([initial]),next=await f.store.reload();
+  next.teams[0].seasons.splice(0,1);
+  await f.store.save(next);
+  assert.equal(f.calls[0].name,"gps_save_team");
+  assert.deepEqual(f.calls[0].args.team_seasons,[{name:"Keep",files:[]}]);
+  assert.equal(f.calls[0].args.expected_version,1);
+  assert.deepEqual((await f.store.reload()).teams[0].seasons,[{name:"Keep",files:[]}]);
+});
+
+test("read-only and stale team deletions never reach the RPC",async()=>{
+  for(const initial of [row("b"),row()]){
+    const f=fixture([initial]),next=await f.store.reload();
+    if(initial.owner_id==="a")next.teams[0].version=0;
+    await assert.rejects(f.store.deleteTeam(next.teams[0]),/propietario|desactualizada/);
+    assert.equal(f.calls.length,0);
+  }
+});
+
+test("failed, unavailable and session-switched deletions cannot install a successful result",async()=>{
+  for(const error of [{message:"network unavailable"},{code:"PGRST202",message:"missing function"}]){
+    const f=fixture(),next=await f.store.reload();
+    f.client.rpc=async()=>({error});
+    await assert.rejects(f.store.deleteTeam(next.teams[0]),/network|migración/);
+    assert.equal(f.store.rows.length,1);
+    await assert.rejects(f.store.deleteTeam(next.teams[0]),/Recarga/);
+  }
+  const f=fixture(),next=await f.store.reload();let finish;
+  f.client.rpc=()=>new Promise(resolve=>{finish=resolve;});
+  const pending=f.store.deleteTeam(next.teams[0]);
+  f.store.reset({id:"b"});finish({data:true});
+  await assert.rejects(pending,/sesión ha cambiado/);
+  assert.deepEqual(f.store.rows,[]);
+});

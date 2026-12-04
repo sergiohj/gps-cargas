@@ -80,6 +80,7 @@
         status(`Conectado como ${user.email}. Los equipos compartidos son de solo lectura.`);
       }catch(error){if(epoch===store.epoch)store.reset(user);throw error;}
     }
+    document.addEventListener("gps-teams-changed",guarded(invitations));
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"){
         store.reset(null);recovering=false;localSource=null;get("passwordForm").hidden=true;

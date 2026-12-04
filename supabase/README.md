@@ -67,6 +67,38 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 
 ## Modelo de acceso y persistencia
 
+### Informes de sesion
+
+Desde una sesion, **Ver informe de la sesion** abre una pagina propia con medias,
+barras de todos los jugadores, referencia de media del equipo, una comparativa de
+2 a 4 jugadores y tabla completa. Solo usa el archivo de la sesion activa, sin
+aplicar filtros del analisis ni mezclar otras temporadas.
+**Imprimir / Guardar PDF** utiliza el dialogo de impresion del navegador con A4,
+tema claro y sin navegacion ni controles. Las notas del entrenador se incluyen
+en la impresion, pero son un borrador en memoria: no se guardan en Supabase ni en
+el almacenamiento local y se limpian al cambiar de sesion, contexto o usuario.
+
+### Borrado confirmado
+
+En Configuracion, el borrado exige escribir el nombre exacto y muestra el alcance
+de la operacion. Borrar una temporada guarda la lista de temporadas restante con
+el RPC existente y su control de version. Los equipos compartidos no se pueden
+borrar ni editar. En modo local, el borrado se conserva sin recrear los datos
+predeterminados al recargar.
+
+**Pendiente en el proyecto remoto:** aplicar una sola vez
+`migrations/202612040002_delete_team.sql` desde el SQL Editor del proyecto
+`bhwmqclqfjqfayjjyorj`. No volver a ejecutar la migracion inicial.
+La nueva funcion solo permite borrar al propietario con correo confirmado y con
+la version actual del equipo; las invitaciones se eliminan por la FK existente.
+No se amplian permisos directos DELETE ni se usan credenciales administrativas
+en la web. Sin esa migracion, la aplicacion comunica el requisito y no simula
+un borrado correcto. Ejecutar despues `tests/deletion.sql` completo:
+solo contiene datos sinteticos y termina en `ROLLBACK`.
+Las herramientas disponibles en esta sesion no incluyen `apply_migration`; no
+se ha utilizado `execute_sql` como sustituto para DDL ni se ha aplicado este cambio
+de esquema al proyecto remoto.
+
 `gps_teams` guarda cada equipo y sus temporadas/CSV como JSONB privado. Se conserva
 el formato de analisis actual; perfiles e informes se siguen calculando desde los
 mismos CSV. No hay bucket publico ni listado global de usuarios.

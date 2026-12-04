@@ -158,6 +158,71 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .app-header .brand span:last-child{overflow:hidden;text-overflow:ellipsis}
 .header-actions{flex-shrink:0}
 @media(max-width:420px){.workspace-scope .field{flex-basis:100%}}
+.report-link{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid var(--cp-accent);border-radius:10px;text-decoration:none}
+.danger-button{color:var(--cp-danger);border-color:var(--cp-danger)}
+.delete-dialog{width:min(440px,calc(100% - 32px));background:var(--cp-surface);color:var(--cp-text);border:1px solid var(--cp-border);border-radius:16px;padding:24px}
+.delete-dialog::backdrop{background:var(--cp-overlay)}
+.delete-dialog p{margin:12px 0}.delete-dialog .field{min-width:0}
+.report-sheet{max-width:1120px;margin:0 auto}
+.report-heading{border-bottom:2px solid var(--cp-accent);padding-bottom:20px;margin-bottom:20px}
+.report-heading h1{margin:8px 0}.report-heading p{overflow-wrap:anywhere}
+.report-kicker{color:var(--cp-accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.report-section{margin-top:28px}.report-section>p{margin:6px 0 14px}
+.report-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
+.report-chart{min-width:0;break-inside:avoid}
+.report-chart h3{margin-bottom:4px}
+.report-scale{font-size:12px;color:var(--cp-text-muted);margin-bottom:14px}
+.report-bars{display:grid;gap:12px}
+.report-bar-row{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 76px;align-items:center;gap:10px;font-size:12px;break-inside:avoid}
+.report-bar-name{overflow-wrap:anywhere;line-height:1.35}
+.report-bar-value{text-align:right;font-variant-numeric:tabular-nums}
+.report-bar-track{height:10px;background:var(--cp-surface-soft);position:relative}
+.report-bar-fill{height:100%;background:var(--cp-accent)}
+.report-mean{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--cp-text);transform:translateX(-1px)}
+.report-legend{font-size:12px;color:var(--cp-text-muted);margin-top:14px}
+.report-legend:before{content:"";display:inline-block;height:12px;border-left:2px dashed var(--cp-text);margin-right:8px;vertical-align:middle}
+.report-selection{border:0;padding:0;margin:16px 0;min-width:0}
+.report-selection legend{font-weight:600;margin-bottom:8px}
+.report-selection .compare-controls{margin:0}
+.report-notes{display:block;width:100%;min-height:120px;resize:vertical;font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:10px;padding:12px}
+.report-notes:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}
+.report-notes-print{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-data{white-space:normal;font-size:12px;table-layout:fixed}
+.report-data th,.report-data td{padding:10px 5px;overflow-wrap:anywhere}
+.report-data th{font-size:11px}.report-data th:first-child{width:20%}
+.report-data caption{text-align:left;color:var(--cp-text-muted);padding:8px 0}
+.report-footnote{border-top:1px solid var(--cp-border);margin-top:24px;padding-top:12px}
+@media(max-width:1100px){.report-charts{grid-template-columns:1fr}}
+@media(max-width:500px){.report-bar-row{grid-template-columns:minmax(0,90px) minmax(0,1fr) 65px;gap:8px}.report-data{min-width:760px}.report-heading h1{font-size:25px}}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+  body.print-session-report{--cp-bg:#fff;--cp-surface:#fff;--cp-surface-soft:#f1f1f1;--cp-border:#ccc;--cp-text:#222;--cp-text-muted:#555;--cp-accent:#9a1a41;color-scheme:light;background:var(--cp-surface);color:var(--cp-text);font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.print-session-report>*:not(#mainContent){display:none!important}
+  body.print-session-report #mainContent{display:block!important;visibility:visible;margin:0;padding:0;border:0;border-radius:0;min-height:0;background:var(--cp-surface)}
+  body.print-session-report #mainContent>*:not(#sessionReportPanel){display:none!important}
+  body.print-session-report #sessionReportPanel{display:block!important}
+  body.print-session-report .report-no-print{display:none!important}
+  .print-session-report .report-heading{break-after:avoid}
+  .print-session-report .report-heading h1{font-size:22pt}
+  .print-session-report .report-sheet{max-width:none}
+  .print-session-report .report-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .print-session-report .report-summary .card{padding:10px}
+  .print-session-report .report-summary .value{font-size:20pt}
+  .print-session-report .report-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .print-session-report .report-chart{margin:0;padding:10px;break-inside:avoid}
+  .print-session-report .report-bars{gap:7px}
+  .print-session-report .report-bar-row{grid-template-columns:minmax(0,80px) minmax(0,1fr) 48px;gap:6px;font-size:8pt}
+  .print-session-report .report-section{margin-top:20px}
+  .print-session-report h2,.print-session-report h3{break-after:avoid}
+  .print-session-report .table-wrap{overflow:visible}
+  .print-session-report .report-data{min-width:0;font-size:8pt;width:100%}
+  .print-session-report .report-data th{font-size:8pt}
+  .print-session-report .report-data th,.print-session-report .report-data td{padding:7px 4px}
+  .print-session-report thead{display:table-header-group}
+  .print-session-report tr{break-inside:avoid}
+  .print-session-report .report-notes-print{display:block}
+  .print-session-report .report-footnote{font-size:8pt}
+}
 @media(prefers-reduced-motion:no-preference){button,a,input,select{transition:border-color .15s,background-color .15s}}
 </style>
 </head>
@@ -257,9 +322,26 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <h2>Acumulado de esta sesión</h2><p class="muted" style="margin-bottom:14px">Suma de todos los jugadores de este archivo, no de otras sesiones.</p>
       <div class="grid" id="sessionMetrics"></div>
       <div class="section-actions"><button id="analyzeSession">Analizar esta sesión</button><button id="compareThisSession">Comparar con otra sesión</button></div>
-      <section class="card table-card" aria-labelledby="sessionReportTitle"><h2 id="sessionReportTitle">Informe de la sesión</h2><p class="muted">Valores más altos y más bajos por métrica, incluidos los empates. No son una clasificación de rendimiento: ten en cuenta los minutos, la posición y los objetivos de cada jugador. * Unidades y umbrales según la exportación.</p><div class="table-wrap"><table class="report-table"><thead><tr><th>Métrica</th><th>Valor más alto</th><th>Valor más bajo</th><th>Datos disponibles</th></tr></thead><tbody id="sessionReport"></tbody></table></div></section>
+      <section class="card table-card" aria-labelledby="sessionReportTitle"><h2 id="sessionReportTitle">Informe de la sesión</h2><p class="muted">Resumen del equipo, gráficos por jugador y comparativas en un informe preparado para A4.</p><div class="section-actions"><a class="report-link primary" id="viewSessionReport" href="#home">Ver informe de la sesión →</a></div></section>
       <section class="card table-card"><h2>Jugadores de la sesión</h2><p class="muted">Pulsa una columna para ordenar; vuelve a pulsarla para invertir el orden. Abre un jugador para ver su perfil y sus comparativas.</p><div class="table-wrap"><table class="session-players"><thead id="sessionPlayerHead"></thead><tbody id="sessionPlayers"></tbody></table></div></section>
     </div>
+  </section>
+  <section id="sessionReportPanel" data-page="sessionReport" aria-labelledby="reportTitle" hidden>
+    <div class="report-no-print"><a href="#home" class="back-link" id="reportBack">← Volver a la sesión</a><div class="section-actions"><button class="primary" id="printSessionReport" disabled>Imprimir / Guardar PDF</button><span class="muted">En el diálogo de impresión elige «Guardar como PDF» y papel A4.</span></div></div>
+    <p class="notice" id="reportEmpty" hidden>Esta sesión no está disponible en el equipo y temporada activos.</p>
+    <article class="report-sheet" id="reportContent">
+      <header class="report-heading"><span class="report-kicker">GPS · Informe de sesión</span><h1 id="reportTitle" tabindex="-1">Informe de sesión</h1><p id="reportScope"></p><p class="muted" id="reportSource"></p></header>
+      <div class="grid report-summary" id="reportSummary"></div>
+      <section class="report-section" aria-labelledby="reportVolumeTitle"><h2 id="reportVolumeTitle">01 · Volumen por jugador</h2><p class="muted">Valores de este archivo, ordenados de mayor a menor por métrica. La línea discontinua indica la media de los jugadores con dato, incluidos los valores cero. No es una clasificación de rendimiento.</p><div class="report-charts" id="reportVolume"></div></section>
+      <section class="report-section" aria-labelledby="reportIntensityTitle"><h2 id="reportIntensityTitle">02 · Intensidad y velocidad</h2><p class="muted">La intensidad y las velocidades no se suman. La velocidad máxima de un jugador no representa su velocidad media de carrera.</p><div class="report-charts" id="reportIntensity"></div></section>
+      <section class="report-section" aria-labelledby="reportCompareTitle"><h2 id="reportCompareTitle">03 · Cara a cara</h2><p class="muted" id="reportComparisonScope"></p>
+        <fieldset class="report-selection report-no-print"><legend>Selecciona entre 2 y 4 jugadores</legend><div class="compare-controls" id="reportPlayerControls"></div></fieldset>
+        <div class="report-charts" id="reportComparison" aria-live="polite"></div>
+      </section>
+      <section class="report-section" aria-labelledby="reportDataTitle"><h2 id="reportDataTitle">04 · Datos de la sesión</h2><div class="table-wrap"><table class="report-data"><caption>Todos los jugadores · — indica dato ausente, no cero. * Unidades y umbrales según la exportación.</caption><thead id="reportDataHead"></thead><tbody id="reportDataRows"></tbody></table></div></section>
+      <section class="report-section" aria-labelledby="reportNotesTitle"><h2 id="reportNotesTitle">05 · Notas del entrenador</h2><p class="muted report-no-print" id="reportNotesHelp">Se incluyen en el PDF, pero no se guardan en la cuenta. Se borran al cambiar de sesión, equipo, temporada o usuario, o al recargar.</p><label for="reportNotes" class="sr">Notas del entrenador</label><textarea class="report-notes report-no-print" id="reportNotes" maxlength="5000" aria-describedby="reportNotesHelp" placeholder="Objetivo de la sesión, minutos, posiciones y contexto…"></textarea><p class="report-notes-print" id="reportNotesPrint"></p></section>
+      <p class="muted report-footnote">Informe descriptivo, no una valoración clínica ni una predicción de lesión. Más volumen no implica mejor rendimiento: contrasta minutos, posición, rol y objetivos. Las medias son simples y excluyen datos ausentes; no están ponderadas por duración. Cada métrica utiliza su propia escala desde cero. * Confirma las unidades y los umbrales con tu proveedor antes de interpretar o compartir el informe.</p>
+    </article>
   </section>
   <section id="rosterPanel" data-page="roster" aria-labelledby="rosterTitle" hidden>
     <div class="hero"><div><h1 id="rosterTitle" tabindex="-1">Jugadores</h1><p>Perfiles de la temporada y comparativas individuales.</p></div></div>
@@ -311,6 +393,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <div class="card-head"><div><h2>Equipos y temporadas</h2><p class="muted">Selecciona un equipo para consultar o añadir sus temporadas.</p></div></div>
     <div class="organizer"><div class="field"><label for="manageTeam">Equipo</label><select id="manageTeam"></select></div><div class="field"><label for="manageSeason">Temporada</label><select id="manageSeason"></select></div></div>
     <div class="organizer"><div class="field"><label for="newTeam">Crear equipo</label><div class="create-row"><input id="newTeam" maxlength="80" placeholder="Nombre del equipo"><button id="createTeam">Crear equipo</button></div></div><div class="field"><label for="newSeason">Crear temporada en el equipo seleccionado</label><div class="create-row"><input id="newSeason" maxlength="80" placeholder="Ej. 2026/27"><button id="createSeason">Crear temporada</button></div></div></div>
+    <div class="section-actions"><button class="danger-button" id="deleteSeason">Borrar temporada seleccionada</button><button class="danger-button" id="deleteTeam">Borrar equipo seleccionado</button></div><p class="muted">Solo el propietario puede borrar. Borrar una temporada elimina sus sesiones; borrar un equipo elimina todas sus temporadas y sus invitaciones. No se puede deshacer.</p>
   </section>
   <div id="cloudControls" hidden>
     <details class="card account-tools" id="cloudPanel">
@@ -332,6 +415,9 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
   </section>
   <p class="foot">* Unidades y umbrales según la exportación; confírmalos con tu proveedor. El m/min es la media simple de los valores por sesión, no ponderada; los máximos no se suman. Las señales son exploratorias, no diagnósticos ni predicciones de lesión: contrasta duración, rol y contexto. En modo local los datos se guardan solo en este navegador; en modo nube se guardan en tu cuenta de Supabase. La copia de datos locales a la nube siempre requiere confirmación explícita.</p>
 </main>
+<dialog id="deleteDialog" class="delete-dialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+  <form id="deleteForm"><h2 id="deleteTitle">Confirmar borrado</h2><p id="deleteDescription"></p><div class="field"><label for="deleteName" id="deleteNameLabel">Escribe el nombre exacto para confirmar</label><input id="deleteName" autocomplete="off" required></div><p id="deleteError" class="message error" role="alert"></p><div class="section-actions"><button type="button" id="cancelDelete">Cancelar</button><button type="submit" class="danger-button" id="confirmDelete" disabled>Borrar definitivamente</button></div></form>
+</dialog>
 <script>
 "use strict";
 const examples = [];
@@ -417,6 +503,8 @@ function load() {
 let organization=load(), teamIndex=0, seasonIndex=0, sessions=[], period="session", selectedPlayer="", selectedSession="", compareFirst="", compareSecond="", comparePeriod="all", compareSession="", calendarMonth="", calendarDay="", sortKey="name", sortDirection="asc";
 let profilePlayer="", sessionDetailId="", sessionCompareFirst="", sessionCompareSecond="", sessionCompareMode="total", compareTarget="player";
 let sessionSortKey="player", sessionSortDirection="asc";
+let reportDraftSession="", reportSelection=[];
+let pendingDeletion=null;
 let currentRoute={page:"home",id:""}, playerReturn="#roster", playerReturnScroll=0, calendarReturnScroll=0;
 const team=()=>organization.teams[teamIndex];
 const season=()=>team()?.seasons[seasonIndex];
@@ -427,6 +515,7 @@ function persist(data){
 }
 function ensureDefaultOrganization(){
   if(saveBlocked)return;
+  if(organization.defaultsInitialized)return;
   const defaultTeam="R. Majadahonda Cadete A", defaultSeason="2026/2027";
   const matches=(a,b)=>a.trim().toLocaleLowerCase("es")===b.toLocaleLowerCase("es");
   const next=structuredClone(organization);
@@ -439,6 +528,8 @@ function ensureDefaultOrganization(){
   teamIndex=t;seasonIndex=s;
 }
 function setScope(){
+  closeDeletion();
+  resetSessionReport();
   sessions=(season()?.files??[]).map(f=>({...parseSession(f.name,f.csv),csv:f.csv}));
   selectedPlayer="";selectedSession="";compareSession="";calendarDay="";profilePlayer="";sessionDetailId="";sessionCompareFirst="";sessionCompareSecond="";compareFirst="";compareSecond="";
   calendarMonth=sessions.length?sessions.map(s=>s.date).sort().at(-1).slice(0,7):new Date().toLocaleDateString("en-CA").slice(0,7);
@@ -455,6 +546,9 @@ function renderOrganization(){
     $("files").disabled=!season()||!writable;
     $("createSeason").disabled=!writable;
   }else $("createSeason").disabled=false;
+  const canDelete=!window.gpsCloud?.active||window.gpsCloud.writable(team());
+  $("deleteTeam").disabled=!team()||!canDelete;
+  $("deleteSeason").disabled=!season()||!canDelete;
 }
 function calendarRender(){
   if(!/^\d{4}-\d{2}$/.test(calendarMonth))calendarMonth=new Date().toISOString().slice(0,7);
@@ -589,10 +683,69 @@ function teamComparisonMarkup(firstPairs,teamPairs,name){
   }).join("");
   return `<h3 style="margin-top:24px">Medias por sesión del periodo</h3><p class="muted">Media simple de los valores por sesión disponibles para cada serie; las sesiones tienen igual peso y pueden ser distintas. Para el equipo se promedian las medias de cada sesión, no todos los registros individuales. No se suman velocidades ni intensidades.</p><div class="table-wrap"><table><thead><tr><th>Métrica</th><th>${escapeHTML(name)}</th><th>Media del equipo</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+function sessionReportRows(players){
+  return sessionPlayerColumns.slice(2).map(([key,label])=>{
+    const numbers=players.map(p=>p[key]).filter(n=>n!=null&&Number.isFinite(n));
+    return {key,label,count:numbers.length,mean:avg(numbers),max:numbers.length?Math.max(...numbers):null};
+  });
+}
+function sessionReportBars(players,key,label,referencePlayers=players){
+  const stats=sessionReportRows(referencePlayers).find(row=>row.key===key);
+  const valid=p=>p[key]!=null&&Number.isFinite(p[key]);
+  const rows=sortedPlayerRows(players,key,"desc","player");
+  const max=Math.max(0,...referencePlayers.filter(valid).map(p=>p[key]));
+  const percentage=value=>max>0?value/max*100:0;
+  const chunks=[];
+  for(let offset=0;offset<rows.length;offset+=10){
+    const chunk=rows.slice(offset,offset+10);
+    chunks.push(`<article class="card report-chart"><h3>${escapeHTML(label)}${rows.length>10?` · ${offset+1}–${offset+chunk.length} de ${rows.length}`:""}</h3><p class="report-scale">Escala: 0 — ${fmtExact(max)} · ${stats.count} de ${referencePlayers.length} jugadores con dato</p><div class="report-bars">${chunk.map(p=>`<div class="report-bar-row"><span class="report-bar-name">${escapeHTML(p.player)}</span><div class="report-bar-track" aria-hidden="true"><div class="report-bar-fill" style="width:${valid(p)?percentage(p[key]):0}%"></div>${stats.mean!==null?`<span class="report-mean" style="left:${percentage(stats.mean)}%"></span>`:""}</div><span class="report-bar-value">${fmtExact(p[key])}</span></div>`).join("")}</div><p class="report-legend">Media del equipo: ${fmt(stats.mean,2)} · Misma escala para todos los jugadores de esta métrica</p></article>`);
+  }
+  return chunks.join("");
+}
+function resetSessionReport(){
+  reportDraftSession="";reportSelection=[];
+  $("reportNotes").value="";$("reportNotesPrint").textContent="";
+}
+function renderReportComparison(s){
+  $("reportPlayerControls").innerHTML=Array.from({length:4},(_,i)=>`<div class="field"><label for="reportPlayer${i}">Jugador ${i+1}</label><select id="reportPlayer${i}" data-report-slot="${i}"><option value="">Sin seleccionar</option>${s.players.map(p=>`<option value="${escapeHTML(p.player)}"${reportSelection[i]===p.player?" selected":""}${reportSelection.includes(p.player)&&reportSelection[i]!==p.player?" disabled":""}>${escapeHTML(p.player)}</option>`).join("")}</select></div>`).join("");
+  const selected=s.players.filter(p=>reportSelection.includes(p.player));
+  $("reportComparisonScope").textContent=selected.length>=2?`${selected.map(p=>p.player).join(" · ")}. Referencia: media de todos los jugadores de la sesión, no solo los seleccionados.`:"Selecciona al menos dos jugadores distintos para incluir la comparativa en el informe.";
+  $("reportComparison").innerHTML=selected.length>=2?sessionPlayerColumns.slice(2).map(([key,label])=>sessionReportBars(selected,key,label,s.players)).join(""):"";
+}
+function renderSessionReport(){
+  const s=sessions.find(item=>item.id===sessionDetailId);
+  $("reportEmpty").hidden=Boolean(s);$("reportContent").hidden=!s;
+  $("printSessionReport").disabled=!s;
+  $("reportBack").href=s?"#session/"+encodeURIComponent(s.id):"#home";
+  $("reportBack").textContent=s?"← Volver a la sesión":"← Volver al calendario";
+  if(!s){
+    resetSessionReport();
+    $("reportTitle").textContent="Informe no disponible";
+    for(const id of ["reportScope","reportSource","reportSummary","reportVolume","reportIntensity","reportPlayerControls","reportComparisonScope","reportComparison","reportDataHead","reportDataRows"])$(id).replaceChildren();
+    return;
+  }
+  if(reportDraftSession!==s.id){
+    resetSessionReport();reportDraftSession=s.id;reportSelection=s.players.slice(0,2).map(p=>p.player);
+  }
+  $("reportTitle").textContent=`Sesión del ${displayDate(s.date)}`;
+  $("reportScope").textContent=`${team().name} · ${season().name} · ${s.players.length} jugadores`;
+  $("reportSource").textContent=`Archivo: ${s.name} · Solo esta sesión, sin filtros del análisis`;
+  const stats=sessionReportRows(s.players);
+  $("reportSummary").innerHTML=["total_distance","hsr","sprints","minute_distance"].map(key=>{
+    const row=stats.find(item=>item.key===key);
+    return `<article class="card metric"><div class="label">${escapeHTML(row.label)}</div><div class="value">${fmt(row.mean,1)}</div><div class="sub">Media · ${row.count}/${s.players.length} con dato</div></article>`;
+  }).join("");
+  $("reportVolume").innerHTML=sessionPlayerColumns.slice(2).filter(([key])=>!["minute_distance","max_speed"].includes(key)).map(([key,label])=>sessionReportBars(s.players,key,label)).join("");
+  $("reportIntensity").innerHTML=sessionPlayerColumns.slice(2).filter(([key])=>["minute_distance","max_speed"].includes(key)).map(([key,label])=>sessionReportBars(s.players,key,label)).join("");
+  renderReportComparison(s);
+  $("reportDataHead").innerHTML=`<tr>${sessionPlayerColumns.map(([,label])=>`<th scope="col">${escapeHTML(label)}</th>`).join("")}</tr>`;
+  $("reportDataRows").innerHTML=sortedPlayerRows(s.players,"player","asc","player").map(p=>`<tr>${sessionPlayerColumns.map(([key],i)=>`<${i?"td":"th scope=\"row\""}>${i<2?escapeHTML(p[key]):fmtExact(p[key])}</${i?"td":"th"}>`).join("")}</tr>`).join("");
+  $("reportNotesPrint").textContent=$("reportNotes").value||"Sin observaciones.";
+}
 function routeFromHash(hash){
   const [page,id=""]=hash.replace(/^#/,"").split("/");
   if(!page)return {page:"home",id:""};
-  if(!["home","analysis","sessionCompare","roster","management","session","player"].includes(page))return {page:"home",id:"",error:"La sección solicitada no existe. Se muestra Inicio."};
+  if(!["home","analysis","sessionCompare","roster","management","session","sessionReport","player"].includes(page))return {page:"home",id:"",error:"La sección solicitada no existe. Se muestra Inicio."};
   try{return {page,id:decodeURIComponent(id)};}
   catch(error){return {page:"home",id:"",error:"El enlace no es válido. Se muestra Inicio."};}
 }
@@ -629,6 +782,7 @@ function render(){
   renderSessionDetail();
   renderSessionComparison();
   renderRoster();
+  renderSessionReport();
   const playerRows=names.map(name=>{
     const rows=pairs.filter(p=>p.player===name),calc=k=>{const v=values(rows,k);return v.length?sum(v):null;},speed=values(rows,"max_speed");
     return {name,sessions:rows.length,distance:calc("total_distance"),hsr:calc("hsr"),sprints:calc("sprints"),hmld:calc("hmld"),acc:calc("num_acc_expl"),dec:calc("num_dec_expl"),minute:avg(values(rows,"minute_distance")),speed:speed.length?Math.max(...speed):null};
@@ -695,15 +849,11 @@ function renderSessionDetail(){
   $("sessionScope").textContent=s?`${team().name} · ${season().name} · ${s.name} · ${s.players.length} jugadores`:"";
   $("sessionEmpty").hidden=Boolean(s);$("sessionContent").hidden=!s;
   if(!s){
-    for(const id of ["sessionMetrics","sessionReport","sessionPlayerHead","sessionPlayers"])$(id).replaceChildren();
+    for(const id of ["sessionMetrics","sessionPlayerHead","sessionPlayers"])$(id).replaceChildren();
     return;
   }
   $("sessionMetrics").innerHTML=metricCards(s.players,"Todos los jugadores de esta sesión");
-  $("sessionReport").innerHTML=sessionPlayerColumns.slice(2).map(([key,label])=>{
-    const result=sessionExtremes(s.players,key);
-    const cell=extreme=>extreme?`${fmtExact(extreme.value)} · ${extreme.players.map(p=>`<button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button>`).join(", ")}`:"—";
-    return `<tr><th scope="row">${label}</th><td>${cell(result.high)}</td><td>${cell(result.low)}</td><td>${result.count} de ${s.players.length}</td></tr>`;
-  }).join("");
+  $("viewSessionReport").href="#sessionReport/"+encodeURIComponent(s.id);
   $("sessionPlayerHead").innerHTML=sortableHeaders(sessionPlayerColumns,sessionSortKey,sessionSortDirection);
   $("sessionPlayers").innerHTML=sortedPlayerRows(s.players,sessionSortKey,sessionSortDirection,"player").map(p=>`<tr><td><button class="player-link" data-player="${escapeHTML(p.player)}">${escapeHTML(p.player)}</button></td><td>${escapeHTML(p.dorsal)}</td>${sessionPlayerColumns.slice(2).map(([key])=>`<td>${fmt(p[key],["minute_distance","max_speed"].includes(key)?1:0)}</td>`).join("")}</tr>`).join("");
 }
@@ -787,7 +937,16 @@ $("comparePeriod").addEventListener("change",e=>{comparePeriod=e.target.value;re
 $("compareSession").addEventListener("change",e=>{compareSession=e.target.value;renderComparison();});
 $("players").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
 $("sessionPlayers").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
-$("sessionReport").addEventListener("click",e=>{const button=e.target.closest("[data-player]");if(button)openPlayer(button.dataset.player);});
+$("reportPlayerControls").addEventListener("change",e=>{
+  const slot=e.target.dataset.reportSlot,s=sessions.find(item=>item.id===sessionDetailId);
+  if(slot===undefined||!s)return;
+  reportSelection[Number(slot)]=e.target.value;
+  renderReportComparison(s);$("reportPlayer"+slot).focus({preventScroll:true});
+});
+$("reportNotes").addEventListener("input",()=>{$("reportNotesPrint").textContent=$("reportNotes").value||"Sin observaciones.";});
+window.addEventListener("beforeprint",()=>document.body.classList.toggle("print-session-report",currentRoute.page==="sessionReport"&&!$("reportContent").hidden&&!document.documentElement.classList.contains("cloud-auth-required")));
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-session-report"));
+$("printSessionReport").addEventListener("click",()=>window.print());
 function selectProfileTab(selected,focus=false){
   for(const name of ["evolution","comparison"]){const active=name===selected,tab=$(name+"Tab");tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;$(name+"Panel").hidden=!active;if(active&&focus)tab.focus();}
 }
@@ -813,7 +972,7 @@ $("sessionPlayerHead").addEventListener("click",e=>{
   sessionSortKey=key;renderSessionDetail();
   $("sessionPlayerHead").querySelector(`[data-sort="${key}"]`).focus({preventScroll:true});
 });
-function scopeChanged(){setScope();if(currentRoute.page==="player")navigate("roster");else if(currentRoute.page==="session")navigate("home");else render();}
+function scopeChanged(){setScope();if(currentRoute.page==="player")navigate("roster");else if(["session","sessionReport"].includes(currentRoute.page))navigate("home");else render();}
 for(const id of ["team","manageTeam"])$(id).addEventListener("change",e=>{teamIndex=Number(e.target.value);seasonIndex=0;scopeChanged();});
 for(const id of ["season","manageSeason"])$(id).addEventListener("change",e=>{seasonIndex=Number(e.target.value);scopeChanged();});
 function navigate(page,id=""){
@@ -826,9 +985,10 @@ function applyRoute(){
   if(currentRoute.error&&!saveBlocked)setMessage(currentRoute.error,true);
   profilePlayer=currentRoute.page==="player"?currentRoute.id:"";
   if(currentRoute.page==="player"&&previous.id!==profilePlayer&&compareSecond===profilePlayer)compareSecond="";
-  sessionDetailId=currentRoute.page==="session"?currentRoute.id:"";
+  sessionDetailId=["session","sessionReport"].includes(currentRoute.page)?currentRoute.id:"";
+  if(currentRoute.page!=="sessionReport")document.body.classList.remove("print-session-report");
   for(const panel of document.querySelectorAll("[data-page]"))panel.hidden=panel.dataset.page!==currentRoute.page;
-  const active=currentRoute.page==="session"?"home":currentRoute.page==="player"?"roster":currentRoute.page;
+  const active=["session","sessionReport"].includes(currentRoute.page)?"home":currentRoute.page==="player"?"roster":currentRoute.page;
   for(const link of document.querySelectorAll("[data-view]")){if(link.dataset.view===active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");}
   render();
   if(mobileMenu.matches)setMenu(false);
@@ -874,6 +1034,75 @@ $("themeToggle").addEventListener("click",()=>{
   catch(error){console.warn("No se pudo guardar la preferencia de tema.",error);setMessage("El tema ha cambiado, pero el navegador no permite guardar la preferencia.",true);}
 });
 window.addEventListener("hashchange",applyRoute);
+function closeDeletion(){
+  pendingDeletion=null;
+  if($("deleteDialog").open)$("deleteDialog").close();
+  $("deleteName").value="";$("deleteError").textContent="";
+}
+function requestDeletion(kind){
+  if(!team()||(kind==="season"&&!season()))return;
+  if(window.gpsCloud?.active&&!window.gpsCloud.writable(team())){
+    setMessage("Solo el propietario puede borrar equipos o temporadas.",true);return;
+  }
+  pendingDeletion={kind,source:organization,t:teamIndex,s:seasonIndex,epoch:window.gpsCloud?.epoch,name:kind==="team"?team().name:season().name};
+  const seasons=kind==="team"?team().seasons:[season()],files=seasons.reduce((total,s)=>total+s.files.length,0);
+  $("deleteTitle").textContent=kind==="team"?"Borrar equipo":"Borrar temporada";
+  $("deleteDescription").textContent=kind==="team"?`Se borrará «${team().name}», con ${seasons.length} temporadas, ${files} sesiones y todas sus invitaciones. Sus destinatarios perderán el acceso. Esta acción no se puede deshacer.`:`Se borrará «${season().name}» del equipo «${team().name}», con sus ${files} sesiones. Esta acción no se puede deshacer.`;
+  $("deleteNameLabel").textContent=`Escribe exactamente: ${pendingDeletion.name}`;
+  $("deleteName").value="";$("deleteError").textContent="";$("confirmDelete").disabled=true;
+  $("deleteDialog").showModal();$("deleteName").focus();
+}
+$("deleteTeam").addEventListener("click",()=>requestDeletion("team"));
+$("deleteSeason").addEventListener("click",()=>requestDeletion("season"));
+$("cancelDelete").addEventListener("click",closeDeletion);
+$("deleteDialog").addEventListener("cancel",e=>{if($("deleteName").disabled)e.preventDefault();else closeDeletion();});
+$("deleteName").addEventListener("input",()=>{$("confirmDelete").disabled=!pendingDeletion||$("deleteName").value!==pendingDeletion.name;});
+$("deleteForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const deletion=pendingDeletion;
+  if(!deletion||$("deleteName").value!==deletion.name)return;
+  const unchanged=()=>deletion.source===organization&&deletion.t===teamIndex&&deletion.s===seasonIndex&&deletion.epoch===window.gpsCloud?.epoch;
+  if(!unchanged()){closeDeletion();setMessage("La selección ha cambiado. Vuelve a confirmar el borrado.",true);return;}
+  $("confirmDelete").disabled=true;$("deleteName").disabled=true;$("cancelDelete").disabled=true;
+  try{
+    const next=structuredClone(organization);
+    if(deletion.kind==="team"){
+      if(window.gpsCloud?.active)await window.gpsCloud.deleteTeam(team());
+      next.teams.splice(deletion.t,1);
+    }else next.teams[deletion.t].seasons.splice(deletion.s,1);
+    if(!unchanged()){
+      if(deletion.epoch===window.gpsCloud?.epoch&&window.gpsCloud?.active){
+        window.gpsCloud.needsReload=true;
+        setMessage("La selección cambió durante el borrado. Recarga para comprobar el resultado antes de continuar.",true);
+      }
+      return;
+    }
+    if(!window.gpsCloud?.active){
+      next.defaultsInitialized=true;
+      if(!persist(next))throw Error("No se pudo guardar el borrado. Los datos se han conservado.");
+    }else if(deletion.kind==="season"){
+      if(!await commitOrganization(next))throw Error("No se pudo confirmar el borrado. Recarga antes de reintentar.");
+      if(!unchanged())return;
+    }
+    organization=next;
+    teamIndex=deletion.kind==="team"?Math.max(0,Math.min(deletion.t,next.teams.length-1)):deletion.t;
+    seasonIndex=deletion.kind==="season"?Math.max(0,Math.min(deletion.s,(team()?.seasons.length??0)-1)):0;
+    closeDeletion();setScope();render();
+    setMessage(deletion.kind==="team"?"Equipo borrado con todas sus temporadas y sesiones.":"Temporada borrada con todas sus sesiones.");
+    if(window.gpsCloud?.active&&deletion.kind==="team"){
+      $("cloudInvitations").replaceChildren();
+      document.dispatchEvent(new Event("gps-teams-changed"));
+    }
+  }catch(error){
+    if(unchanged()){
+      $("deleteError").textContent=error.message;
+      setMessage(error.message,true);
+    }
+  }finally{
+    $("deleteName").disabled=false;$("cancelDelete").disabled=false;
+    $("confirmDelete").disabled=!pendingDeletion||$("deleteName").value!==pendingDeletion.name||Boolean(window.gpsCloud?.needsReload);
+  }
+});
 $("createTeam").addEventListener("click",async()=>{
   const epoch=window.gpsCloud?.epoch;
   const name=$("newTeam").value.trim();if(!name){setMessage("Introduce un nombre de equipo.",true);return;}

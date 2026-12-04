@@ -86,3 +86,12 @@ test("does not overwrite invalid data or discard data if saving fails", () => {
   assert.deepEqual(full.state().organization, JSON.parse(saved));
   assert.match(full.message.textContent, /No se pudieron guardar/);
 });
+
+test("explicit deletions do not recreate default teams or seasons on reload", () => {
+  for (const teams of [[], [{ name: "R. Majadahonda Cadete A", seasons: [] }]]) {
+    const data = { teams, defaultsInitialized: true };
+    const app = start(JSON.stringify(data));
+    assert.deepEqual(app.state().organization, data);
+    assert.equal(app.writes(), 0);
+  }
+});

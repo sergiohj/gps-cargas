@@ -62,6 +62,24 @@
     async rpc(name,args) {
       return this.exclusive(()=>this.request(()=>this.client.rpc(name,args)));
     }
+    async deleteTeam(team) {
+      return this.exclusive(async()=>{
+        const epoch=this.epoch,previous=this.rows.find(row=>row.id===team?.id);
+        if(this.needsReload)throw Error("Recarga la nube antes de borrar.");
+        if(!previous||!this.writable(previous))throw Error("Solo el propietario puede borrar el equipo.");
+        if(team.version!==previous.version)throw Error("La copia está desactualizada; recarga la nube.");
+        this.needsReload=true;
+        const result=await this.request(async()=>{
+          const response=await this.client.rpc("gps_delete_team",{target:previous.id,expected_version:previous.version});
+          if(response.error?.code==="PGRST202")throw Error("El borrado de equipos requiere aplicar la migración 202612040002_delete_team.sql en Supabase. No se ha borrado el equipo.");
+          return response;
+        });
+        this.assertEpoch(epoch);
+        if(result!==true)throw Error("Respuesta de borrado no válida; recarga la nube antes de continuar.");
+        this.rows=this.rows.filter(row=>row.id!==previous.id);
+        this.needsReload=false;
+      });
+    }
   }
   if(typeof module!=="undefined")module.exports={CloudStore};
   else root.CloudStore=CloudStore;

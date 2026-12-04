@@ -17,6 +17,8 @@ test("PostgreSQL RLS, verified invitations, revocation and optimistic concurrenc
       grant execute on function auth.uid() to anon,authenticated;
     `);
     await db.exec(fs.readFileSync("supabase/migrations/202612040001_private_teams.sql","utf8"));
+    await db.exec(fs.readFileSync("supabase/migrations/202612040002_delete_team.sql","utf8"));
     await db.exec(fs.readFileSync("supabase/tests/isolation.sql","utf8"));
+    await db.exec(fs.readFileSync("supabase/tests/deletion.sql","utf8"));
   }finally{await db.close();}
 });
