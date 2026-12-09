@@ -178,6 +178,10 @@ El cierre global solicita revocar refresh tokens; un access JWT ya emitido puede
 seguir siendo valido hasta su caducidad de Auth. Una revocacion de equipo, en cambio,
 se comprueba en DB en cada nueva consulta. Los correos de recuperacion/confirmacion
 dependen del proveedor de Auth; la UI no simula su entrega.
+Tras iniciar sesion, **Cerrar sesion** esta disponible en la cabecera de todas
+las pantallas. Al cerrar se limpian inmediatamente los datos mostrados y se vuelve
+al acceso. Si Auth no puede cerrar la sesion, se avisa y se ofrece reintentar
+desde esa pantalla; la sesion podria recuperarse al recargar hasta que se cierre.
 
 ## Validacion disponible sin backend remoto
 

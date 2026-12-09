@@ -151,7 +151,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
 .profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.profile-tabs [aria-selected="true"]{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent);font-weight:600}.trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;margin-top:16px}.trend-card{min-width:0}.trend-card h3{margin-bottom:4px}.trend-legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}.trend-legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--cp-accent);vertical-align:middle;margin-right:8px}.trend-legend span+span:before{border-top:3px dashed var(--cp-link)}
 @media(min-width:1000px){.metrics-panel{padding:0}.metric{padding:16px}}
 @media(max-width:1100px){.home-grid{grid-template-columns:1fr}.compare-visuals{grid-template-columns:1fr}.shell{padding:20px}.calendar-day{min-height:48px}}
-@media(max-width:760px){.app-header{padding:0 12px;gap:10px}.app-header .brand{font-size:13px}.header-actions{gap:8px}.header-actions .file-import{font-size:13px;padding:10px}.theme-label{display:none}.sidebar{width:250px}.shell{margin-left:8px;padding:16px;border-radius:12px}.workspace-scope{gap:12px}.workspace-scope .field{flex:1;min-width:120px}.hero{align-items:flex-start;gap:12px}.hero h1{font-size:24px}.grid{gap:10px}.metric{padding:12px}.metric .label{font-size:13px}.metric .value{font-size:23px}.home-grid{gap:16px}.card-head{gap:12px;flex-wrap:wrap}.player-cover h1{font-size:28px}.compare-bar-line{grid-template-columns:90px minmax(0,1fr) auto}.calendar-session{flex-wrap:wrap}.file-import{max-width:170px}.calendar-header strong{font-size:14px}.calendar-day{padding:5px 2px}.calendar-day span{font-size:11px}.table-wrap{max-width:100%}}
+@media(max-width:760px){.app-header{padding:0 12px;gap:10px}.app-header .brand{font-size:13px}.header-actions{gap:8px}.header-actions .file-import{font-size:13px;padding:10px}.theme-label,.sign-out-label{display:none}.sidebar{width:250px}.shell{margin-left:8px;padding:16px;border-radius:12px}.workspace-scope{gap:12px}.workspace-scope .field{flex:1;min-width:120px}.hero{align-items:flex-start;gap:12px}.hero h1{font-size:24px}.grid{gap:10px}.metric{padding:12px}.metric .label{font-size:13px}.metric .value{font-size:23px}.home-grid{gap:16px}.card-head{gap:12px;flex-wrap:wrap}.player-cover h1{font-size:28px}.compare-bar-line{grid-template-columns:90px minmax(0,1fr) auto}.calendar-session{flex-wrap:wrap}.file-import{max-width:170px}.calendar-header strong{font-size:14px}.calendar-day{padding:5px 2px}.calendar-day span{font-size:11px}.table-wrap{max-width:100%}}
 .field{min-width:min(150px,100%)}
 .organizer .field{min-width:min(180px,100%)}
 .field select,.field input{min-width:0;max-width:100%;text-overflow:ellipsis}
@@ -232,6 +232,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
   <button id="menuToggle" class="icon-button" aria-label="Recoger menú" aria-expanded="true" aria-controls="sidebar"><span class="menu-glyph" aria-hidden="true"></span></button>
   <a class="brand" href="#home" aria-label="GPS Carga, inicio" style="color:inherit;text-decoration:none"><span class="brand-icon" aria-hidden="true">◒</span><span>GPS / CARGA</span></a>
   <div class="header-actions">
+    <button id="signOut" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><span aria-hidden="true">↪</span><span class="sign-out-label"> Cerrar sesión</span></button>
     <button id="themeToggle" aria-label="Cambiar a modo oscuro" aria-pressed="false"><span aria-hidden="true" id="themeIcon">◐</span><span class="theme-label" id="themeLabel"> Modo oscuro</span></button>
     <label class="primary file-import" id="importButton">Importar CSV<input id="files" type="file" aria-label="Importar sesiones CSV" accept=".csv,text/csv" multiple></label>
   </div>
@@ -253,6 +254,7 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <h1 id="authTitle">Inicia sesión</h1>
     <p id="authIntro" class="auth-intro">Accede a los equipos que tienes compartidos contigo.</p>
     <p id="cloudStatus" class="auth-status" role="status" aria-live="polite"></p>
+    <button id="retrySignOut" type="button" class="auth-link" hidden>Reintentar cierre de sesión</button>
     <form id="authForm" class="auth-form">
       <div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"></div>
       <div class="field" id="authPasswordField"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
@@ -408,7 +410,6 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
       <summary>Cuenta y equipos compartidos</summary>
       <div>
         <div class="section-actions">
-          <button id="signOut">Cerrar sesión</button>
           <button id="copyLocal">Importar un equipo guardado en este dispositivo</button>
         </div>
         <div id="localImport" hidden class="organizer"><div class="field"><label for="localImportTeam">Equipo local que se copiará como equipo nuevo; el original no se modifica</label><select id="localImportTeam"></select></div><button id="confirmLocalImport">Importar equipo</button></div>

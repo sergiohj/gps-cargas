@@ -87,8 +87,10 @@ test("SDK failure keeps the login page visible without offering account data",as
 
 test("account switches and logout clear account data without importing local teams",async()=>{
   const f=await start();
+  assert.equal(f.get("signOut").hidden,true);
   await f.login("A");
   assert.equal(f.get("authGate").hidden,true);
+  assert.equal(f.get("signOut").hidden,false);
   assert.equal(f.rootClasses.has("cloud-auth-required"),false);
   assert.equal(f.published().teams[0].name,"Private A");
   await f.login("B");
@@ -97,6 +99,7 @@ test("account switches and logout clear account data without importing local tea
   await f.click("signOut");
   assert.deepEqual(f.published(),{teams:[]});
   assert.equal(f.get("authGate").hidden,false);
+  assert.equal(f.get("signOut").hidden,true);
   assert.equal(f.rootClasses.has("cloud-auth-required"),true);
   assert.equal(f.window.gpsCloud.active,true);
   assert.equal(f.local.teams[0].name,"Local synthetic");
@@ -122,6 +125,18 @@ test("failed Auth logout clears data but explicitly warns that the session may r
   await f.click("signOut");
   assert.deepEqual(f.published(),{teams:[]});
   assert.match(f.get("cloudStatus").textContent,/podría recuperarse al recargar/);
+  assert.equal(f.get("signOut").hidden,true);
+  assert.equal(f.get("retrySignOut").hidden,false);
+  f.client.auth.signOut=async()=>{throw Error("connection lost");};
+  await f.click("retrySignOut");
+  assert.equal(f.get("retrySignOut").hidden,false);
+  assert.match(f.get("cloudStatus").textContent,/connection lost/);
+  let scope;
+  f.client.auth.signOut=async options=>{scope=options.scope;return {data:{}};};
+  await f.click("retrySignOut");
+  assert.equal(scope,"global");
+  assert.equal(f.get("retrySignOut").hidden,true);
+  assert.equal(f.get("cloudStatus").textContent,"Sesión cerrada.");
 });
 
 test("recovery requests use an email-only form and the deployment URL without claiming delivery",async()=>{

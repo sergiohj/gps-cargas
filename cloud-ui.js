@@ -11,8 +11,8 @@
     get("cloudStatus").classList.toggle("error",error);
     if(get("authGate").hidden)app.message(text,error);
   };
-  const showAuth=()=>{document.documentElement.classList.add("cloud-auth-required");get("authGate").hidden=false;};
-  const showApp=()=>{get("authGate").hidden=true;document.documentElement.classList.remove("cloud-auth-required");};
+  const showAuth=()=>{get("signOut").hidden=true;get("retrySignOut").hidden=true;document.documentElement.classList.add("cloud-auth-required");get("authGate").hidden=false;};
+  const showApp=()=>{get("signOut").hidden=false;get("retrySignOut").hidden=true;get("authGate").hidden=true;document.documentElement.classList.remove("cloud-auth-required");};
   let authMode="signin";
   const setAuthMode=mode=>{
     authMode=mode;
@@ -167,14 +167,20 @@
         status("Contraseña actualizada. Has accedido a tu cuenta.");
       }finally{get("passwordSubmit").disabled=false;}
     }));
-    get("signOut").addEventListener("click",guarded(async()=>{
+    const signOut=guarded(async()=>{
       showAuth();
       store.reset(null);localSource=null;
       // SDK signOut revokes refresh tokens, not already issued access JWTs.
-      const result=await client.auth.signOut({scope:"global"});
-      if(result.error)throw Error("La pantalla se ha limpiado, pero no se pudo cerrar la sesión en Auth; podría recuperarse al recargar. Reintenta el cierre: "+result.error.message);
+      try{
+        check(await client.auth.signOut({scope:"global"}));
+      }catch(error){
+        get("retrySignOut").hidden=false;
+        throw Error("La pantalla se ha limpiado, pero no se pudo cerrar la sesión en Auth; podría recuperarse al recargar. Reintenta el cierre: "+error.message);
+      }
       status("Sesión cerrada.");
-    }));
+    });
+    get("signOut").addEventListener("click",signOut);
+    get("retrySignOut").addEventListener("click",signOut);
     get("copyLocal").addEventListener("click",guarded(async()=>{
       if(!store.active||!store.user)throw Error("Abre primero tu cuenta en la nube.");
       localSource=structuredClone(app.localData());

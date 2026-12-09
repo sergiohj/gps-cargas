@@ -24,3 +24,10 @@ test("account, sharing and explicit local import tools stay under Settings",()=>
   assert.match(settings,/id="shareForm"/);
   assert.doesNotMatch(html.slice(html.indexOf('<section id="homePanel"'),html.indexOf('<section id="analysisPanel"')),/id="cloudControls"|id="shareForm"|id="copyLocal"/);
 });
+
+test("sign out is initially hidden in the header and accessible on mobile",()=>{
+  const header=html.slice(html.indexOf('<header class="app-header">'),html.indexOf("</header>"));
+  assert.match(header,/<button id="signOut"[^>]*aria-label="Cerrar sesión"[^>]*hidden>/);
+  assert.match(header,/<span class="sign-out-label"> Cerrar sesión<\/span>/);
+  assert.equal((html.match(/id="signOut"/g)||[]).length,1);
+});
