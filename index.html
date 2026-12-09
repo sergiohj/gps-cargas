@@ -255,21 +255,23 @@ body.menu-closed .shell{margin-left:8px}.workspace-scope{display:flex;gap:16px;f
     <p id="cloudStatus" class="auth-status" role="status" aria-live="polite"></p>
     <form id="authForm" class="auth-form">
       <div class="field"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"></div>
-      <div class="field"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
+      <div class="field" id="authPasswordField"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required></div>
       <button id="authSubmit" class="primary auth-submit" type="submit">Entrar</button>
     </form>
-    <div class="auth-links">
+    <div class="auth-links" id="authLinks">
       <button type="button" class="auth-link" id="signUp">Crear cuenta</button>
       <button type="button" class="auth-link" id="recoverPassword">¿Has olvidado la contraseña?</button>
     </div>
-    <details class="auth-confirmation">
+    <details class="auth-confirmation" id="authConfirmation">
       <summary>¿No te llegó el correo de confirmación?</summary>
       <button type="button" class="auth-link" id="resendConfirmation">Reenviar confirmación</button>
     </details>
     <form id="passwordForm" hidden class="auth-form" style="margin-top:20px">
       <div class="field"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
-      <button class="primary auth-submit">Guardar nueva contraseña</button>
+      <div class="field"><label for="confirmPassword">Repite la nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+      <button id="passwordSubmit" type="submit" class="primary auth-submit">Guardar nueva contraseña</button>
     </form>
+    <button type="button" class="auth-link" id="backToSignIn" hidden>Volver a iniciar sesión</button>
   </section>
 </main>
 <main class="shell" id="mainContent">

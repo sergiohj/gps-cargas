@@ -2,6 +2,9 @@
 (async function() {
   const config=window.GPS_CLOUD_CONFIG, app=window.GPSApp;
   if(!config?.enabled)return;
+  const callbackParams=[location.search,location.hash].map(value=>new URLSearchParams((value||"").slice(1)));
+  const callbackFailed=callbackParams.some(params=>params.has("error"));
+  const hasAuthCode=callbackParams[0].has("code");
   const get=id=>document.getElementById(id);
   const status=(text,error=false)=>{
     get("cloudStatus").textContent=text;
@@ -13,11 +16,19 @@
   let authMode="signin";
   const setAuthMode=mode=>{
     authMode=mode;
-    const signingUp=mode==="signup";
-    get("authTitle").textContent=signingUp?"Crea tu cuenta":"Inicia sesión";
-    get("authIntro").textContent=signingUp?"Regístrate para guardar tus equipos de forma privada.":"Accede a tus equipos y a los que han compartido contigo.";
-    get("authSubmit").textContent=signingUp?"Crear cuenta":"Entrar";
+    const signingUp=mode==="signup",requesting=mode==="recover",updating=mode==="update";
+    get("authTitle").textContent=updating?"Nueva contraseña":requesting?"Recupera tu contraseña":signingUp?"Crea tu cuenta":"Inicia sesión";
+    get("authIntro").textContent=updating?"Usa al menos 12 caracteres y repite la nueva contraseña.":requesting?"Introduce tu correo para recibir un enlace. Ábrelo en este mismo navegador y pestaña.":signingUp?"Regístrate para guardar tus equipos de forma privada.":"Accede a tus equipos y a los que han compartido contigo.";
+    get("authSubmit").textContent=requesting?"Enviar enlace de recuperación":signingUp?"Crear cuenta":"Entrar";
     get("signUp").textContent=signingUp?"Ya tengo cuenta":"Crear cuenta";
+    get("authForm").hidden=updating;
+    get("passwordForm").hidden=!updating;
+    get("authLinks").hidden=requesting||updating;
+    get("authConfirmation").hidden=requesting||updating;
+    get("backToSignIn").hidden=!requesting&&!updating;
+    get("authPasswordField").hidden=requesting;
+    get("authPassword").disabled=requesting;
+    get("authPassword").value="";
     get("authPassword").autocomplete=signingUp?"new-password":"current-password";
     get("authPassword").minLength=signingUp?12:0;
   };
@@ -29,7 +40,7 @@
     get("cloudInvitations").replaceChildren();
     get("localImport").hidden=true;
     get("localImportTeam").replaceChildren();
-    for(const id of ["authPassword","newPassword","shareEmail","newTeam","newSeason"])get(id).value="";
+    for(const id of ["authPassword","newPassword","confirmPassword","shareEmail","newTeam","newSeason"])get(id).value="";
     get("storageNotice").textContent="Modo nube. Sin copia local de los datos de tu cuenta.";
   };
   let client, store, localSource=null, recovering=false;
@@ -49,6 +60,13 @@
     store.client=client;
     const check=result=>{if(result.error)throw Error(result.error.message);return result.data;};
     const redirect=location.origin+location.pathname;
+    const recoveryKey="gps-password-recovery-user";
+    function showRecovery(user){
+      store.reset(user);recovering=true;localSource=null;
+      window.sessionStorage.setItem(recoveryKey,user.id);
+      setAuthMode("update");showAuth();
+      status("Introduce una nueva contraseña.");
+    }
     async function invitations(){
       const rows=await store.request(()=>client.from("gps_invitations").select("id,team_id,email,accepted_by,expires_at"));
       const container=get("cloudInvitations");container.replaceChildren();
@@ -66,6 +84,7 @@
       }
     }
     async function openCloud(){
+      if(recovering)return;
       const entryEpoch=store.epoch;
       const {user}=check(await client.auth.getUser());
       store.assertEpoch(entryEpoch);
@@ -84,14 +103,15 @@
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"){
         store.reset(null);recovering=false;localSource=null;get("passwordForm").hidden=true;
+        window.sessionStorage.removeItem(recoveryKey);
         get("authForm").hidden=false;get("authLinks").hidden=false;get("authEmail").value="";
         setAuthMode("signin");showAuth();
         status("Sesión cerrada.");
       }else if(event==="PASSWORD_RECOVERY"){
-        store.reset(session?.user??null);recovering=true;showAuth();
-        get("authForm").hidden=true;get("authLinks").hidden=true;get("passwordForm").hidden=false;
-        status("Introduce una nueva contraseña.");
-      }else if(session?.user&&session.user.id!==store.user?.id){
+        if(session?.user)showRecovery(session.user);
+      }else if(session?.user&&window.sessionStorage.getItem(recoveryKey)===session.user.id&&!recovering){
+        showRecovery(session.user);
+      }else if(!recovering&&session?.user&&session.user.id!==store.user?.id){
         store.reset(session.user);
         showAuth();
         // Do not await SDK calls inside its synchronous Auth callback.
@@ -100,6 +120,14 @@
     });
     get("authForm").addEventListener("submit",guarded(async()=>{
       const email=get("authEmail").value.trim(),password=get("authPassword").value;
+      if(authMode==="recover"){
+        get("authSubmit").disabled=true;
+        try {
+          check(await client.auth.resetPasswordForEmail(email,{redirectTo:redirect}));
+          status("Si la cuenta existe y el envío está configurado, recibirás un enlace de recuperación. Ábrelo en este mismo navegador y pestaña.");
+        }finally{get("authSubmit").disabled=false;}
+        return;
+      }
       if(authMode==="signup"){
         if(password.length<12)throw Error("Usa una contraseña de al menos 12 caracteres.");
         check(await client.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));
@@ -112,10 +140,10 @@
       status("Sesión iniciada. Cargando equipos...");
     }));
     get("signUp").addEventListener("click",()=>setAuthMode(authMode==="signup"?"signin":"signup"));
-    get("recoverPassword").addEventListener("click",guarded(async()=>{
-      if(!get("authEmail").reportValidity())return;
-      check(await client.auth.resetPasswordForEmail(get("authEmail").value.trim(),{redirectTo:redirect}));
-      status("Si la cuenta existe y el envío está configurado, recibirás un enlace de recuperación. Ábrelo en este navegador.");
+    get("recoverPassword").addEventListener("click",()=>{setAuthMode("recover");status("");get("authEmail").focus();});
+    get("backToSignIn").addEventListener("click",guarded(async()=>{
+      if(recovering){check(await client.auth.signOut({scope:"local"}));return;}
+      setAuthMode("signin");status("");
     }));
     get("resendConfirmation").addEventListener("click",guarded(async()=>{
       if(!get("authEmail").reportValidity())return;
@@ -124,10 +152,20 @@
     }));
     get("passwordForm").addEventListener("submit",guarded(async()=>{
       if(!recovering)throw Error("Abre primero el enlace de recuperación.");
-      check(await client.auth.updateUser({password:get("newPassword").value}));
-      get("newPassword").value="";get("passwordForm").hidden=true;recovering=false;
-      get("authForm").hidden=false;get("authLinks").hidden=false;
-      setAuthMode("signin");status("Contraseña actualizada. Ya puedes iniciar sesión.");
+      const password=get("newPassword").value;
+      if(password.length<12)throw Error("Usa una contraseña de al menos 12 caracteres.");
+      if(password!==get("confirmPassword").value)throw Error("Las contraseñas no coinciden.");
+      get("passwordSubmit").disabled=true;
+      try {
+        const epoch=store.epoch;
+        check(await client.auth.updateUser({password}));
+        store.assertEpoch(epoch);
+        get("newPassword").value="";get("confirmPassword").value="";recovering=false;
+        window.sessionStorage.removeItem(recoveryKey);
+        setAuthMode("signin");
+        await openCloud();
+        status("Contraseña actualizada. Has accedido a tu cuenta.");
+      }finally{get("passwordSubmit").disabled=false;}
     }));
     get("signOut").addEventListener("click",guarded(async()=>{
       showAuth();
@@ -166,7 +204,9 @@
     }));
     status("");
     const {session}=check(await client.auth.getSession());
+    if(session&&!recovering&&window.sessionStorage.getItem(recoveryKey)===session.user.id)showRecovery(session.user);
     if(session&&!recovering&&store.user?.id!==session.user.id)await openCloud();
+    if(callbackFailed||(hasAuthCode&&!session))status("El enlace de acceso ha caducado, no es válido o se ha abierto en otra pestaña. Solicita uno nuevo y ábrelo en este mismo navegador y pestaña.",true);
   }catch(error){
     status(`No se puede conectar a Supabase: ${error.message}. Puedes abrir los datos locales.`);
   }finally{

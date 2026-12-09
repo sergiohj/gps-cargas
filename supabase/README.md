@@ -67,6 +67,25 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
 
 ## Modelo de acceso y persistencia
 
+### Recuperacion de contrasena
+
+En el acceso, **Has olvidado la contrasena?** abre un formulario que solo exige
+el correo. **Enviar enlace de recuperacion** usa Auth de Supabase y la URL exacta
+del despliegue como retorno, sin revelar si existe la cuenta ni afirmar la entrega.
+Los errores de envio y limites se muestran para permitir reintentar.
+El enlace debe abrirse en el mismo navegador y pestana donde se solicito (PKCE
+con `sessionStorage`); si el correo abre otra pestana, copiar el enlace a la
+pestana original. No cerrar esa pestana hasta terminar.
+
+El callback de recuperacion abre **Nueva contrasena**, sin cargar equipos antes
+del cambio. Exige al menos 12 caracteres y confirmacion coincidente.
+Recargar esa pestana conserva el formulario mientras siga la sesion de
+recuperacion. Tras guardar en Auth se limpia el formulario y se abre la cuenta.
+Los enlaces caducados o invalidos muestran un aviso para solicitar otro.
+No requiere migraciones ni cambios en los permisos de datos. La entrega real
+depende de la configuracion SMTP y las URLs autorizadas descritas arriba;
+las pruebas automatizadas no envian correos ni cambian usuarios reales.
+
 ### Analisis por periodo
 
 En **Analisis por periodo**, **Fechas especificas** permite seleccionar dia de
