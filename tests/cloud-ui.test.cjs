@@ -13,8 +13,14 @@ async function start(failed=false,options={}){
   const elements=new Map(),local={teams:[{name:"Local synthetic",seasons:[]}]};
   const ids=new Set([...fs.readFileSync("index.html","utf8").matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
   const storage=new Map(options.recoveryUser?[["gps-password-recovery-user",options.recoveryUser]]:[]);
+  const sharedStorage=options.sharedStorage??new Map();
+  if(options.verifier)storage.set("sb-synthetic-auth-token-code-verifier",options.verifier);
   const rootClasses=new Set();
-  let published,session=options.session??null,authCallback,rpcCount=0;
+  let published,session=options.session??null,authCallback,rpcCount=0,sdkOptions,exchanges=0,validatedToken;
+  const location={origin:"http://localhost",pathname:"/",hash:options.hash??"",search:options.search??""};
+  const history={replaceState(_,__,url){
+    const parsed=new URL(url,location.origin);location.search=parsed.search;location.hash=parsed.hash;
+  }};
   const element=()=>({
     value:"",textContent:"",hidden:false,children:[],listeners:{},
     replaceChildren(){this.children=[];},
@@ -32,34 +38,49 @@ async function start(failed=false,options={}){
         if(options.event)authCallback(options.event,session);
         return {data:{session}};
       },
-      getUser:async()=>({data:{user:session?.user}}),
+      getUser:async token=>{
+        validatedToken=token;
+        if(options.invalidUser)return {error:{message:"Invalid token"}};
+        return {data:{user:options.mismatchedUser?{id:"Other"}:session?.user}};
+      },
+      exchangeCodeForSession:async()=>{
+        exchanges++;
+        const key="sb-synthetic-auth-token-code-verifier",verifier=sdkOptions.auth.storage.getItem(key);
+        if(options.exchangeError)return {error:options.exchangeError};
+        if(!verifier)return {error:{code:"flow_state_not_found",message:"Missing verifier"}};
+        sdkOptions.auth.storage.removeItem(key);
+        session={access_token:"synthetic-access",user:{id:"Recovered",email:"recovered@example.invalid"}};
+        authCallback("SIGNED_IN",session);
+        return {data:{session,redirectType:JSON.parse(verifier).split("/")[1]??null}};
+      },
       signOut:async()=>{session=null;authCallback("SIGNED_OUT",null);return {data:{}};}
     },
-    from:table=>({select:()=>table==="gps_teams"?{order:async()=>({data:[{
+    from:table=>({select:()=>table==="gps_teams"?{order:async()=>options.loadError?{error:{message:"Teams unavailable"}}:({data:[{
       id:"team-"+session.user.id,owner_id:session.user.id,version:1,
       name:"Private "+session.user.id,seasons:[]
     }]})}:Promise.resolve({data:[]})}),
     rpc:async()=>{rpcCount++;return {data:null};}
   };
   const window={
-    GPS_CLOUD_CONFIG:{enabled:true,url:"synthetic",key:"synthetic"},
+    GPS_CLOUD_CONFIG:{enabled:true,url:"https://synthetic.supabase.co",key:"synthetic"},
     sessionStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},
+    localStorage:{getItem:key=>sharedStorage.get(key)??null,setItem:(key,value)=>sharedStorage.set(key,value),removeItem:key=>sharedStorage.delete(key)},
     GPSApp:{
-      replace:data=>{published=structuredClone(data);},
+      replace:data=>{published=structuredClone(data);history.replaceState(null,"",location.pathname+location.search+"#home");},
       localData:()=>structuredClone(local),message(){}
     }
   };
   // Reject during initialization, not before the consumer can attach a handler.
-  const sdk={then:(resolve,reject)=>failed?reject(Error("SDK unavailable")):resolve({createClient:()=>client})};
+  const sdk={then:(resolve,reject)=>failed?reject(Error("SDK unavailable")):resolve({createClient:(_,__,config)=>{sdkOptions=config;return client;}})};
   await vm.runInNewContext(source,{
-    window,CloudStore,sdk,structuredClone,queueMicrotask,URLSearchParams,
+    window,CloudStore,sdk,structuredClone,queueMicrotask,URLSearchParams,URL,history,
     document:{addEventListener(){},getElementById:get,createElement:element,documentElement:{classList:{
       add:name=>rootClasses.add(name),remove:name=>rootClasses.delete(name),contains:name=>rootClasses.has(name)
     }}},
-    location:{origin:"http://localhost",pathname:"/",hash:options.hash??"",search:options.search??""}
+    location
   });
   return {
-    window,get,local,client,published:()=>published,rpcCount:()=>rpcCount,rootClasses,storage,
+    window,get,local,client,published:()=>published,rpcCount:()=>rpcCount,rootClasses,storage,sharedStorage,location,sdkOptions,exchanges:()=>exchanges,validatedToken:()=>validatedToken,
     login:async id=>{session={user:{id,email:id+"@example.invalid"}};authCallback("SIGNED_IN",session);await tick();},
     recover:async id=>{session={user:{id,email:id+"@example.invalid"}};authCallback("PASSWORD_RECOVERY",session);await tick();},
     submit:async id=>{await get(id).listeners.submit({preventDefault(){}});await tick();},
@@ -252,11 +273,82 @@ test("signing out during password update cannot install the old account response
 test("expired recovery links show an explicit error and allow a fresh request",async()=>{
   for(const options of [{hash:"#error=access_denied&error_code=otp_expired"},{search:"?code=invalid-code"}]){
     const f=await start(false,options);
-    assert.match(f.get("cloudStatus").textContent,/caducado, no es válido/);
+    assert.match(f.get("cloudStatus").textContent,/caducado|No se pudo validar/);
     assert.equal(f.get("authGate").hidden,false);
     await f.click("recoverPassword");
     assert.equal(f.get("authSubmit").textContent,"Enviar enlace de recuperación");
   }
+});
+
+test("PKCE recovery verifier crosses tabs but account sessions remain tab scoped",async()=>{
+  const sharedStorage=new Map(),key="sb-synthetic-auth-token-code-verifier";
+  const request=await start(false,{sharedStorage});
+  request.sdkOptions.auth.storage.setItem(key,JSON.stringify("synthetic-verifier/PASSWORD_RECOVERY"));
+  request.sdkOptions.auth.storage.setItem("sb-synthetic-auth-token","tab session");
+  assert.equal(request.storage.has(key),false);
+  assert.equal(sharedStorage.has("sb-synthetic-auth-token"),false);
+  const callback=await start(false,{sharedStorage,search:"?code=synthetic-code"});
+  assert.equal(callback.get("authTitle").textContent,"Nueva contraseña");
+  assert.equal(callback.get("passwordForm").hidden,false);
+  assert.equal(callback.get("authGate").hidden,false);
+  assert.deepEqual(callback.published(),{teams:[]});
+  assert.equal(callback.validatedToken(),"synthetic-access");
+  assert.equal(callback.storage.get("gps-password-recovery-user"),"Recovered");
+  assert.equal(sharedStorage.has(key),false);
+  assert.equal(callback.storage.has("sb-synthetic-auth-token"),false);
+  assert.equal(callback.location.search,"");
+  assert.equal(callback.location.hash,"#home");
+  assert.equal(callback.sdkOptions.auth.detectSessionInUrl,false);
+});
+
+test("explicit callback preserves recovery type despite SIGNED_IN and an older logged-in account",async()=>{
+  const f=await start(false,{
+    search:"?code=synthetic-code&scoutTheme=dark",
+    verifier:JSON.stringify("legacy-tab-verifier/PASSWORD_RECOVERY"),
+    session:{user:{id:"Old"}}
+  });
+  await tick();
+  assert.equal(f.exchanges(),1);
+  assert.equal(f.get("passwordForm").hidden,false);
+  assert.equal(f.get("authGate").hidden,false);
+  assert.deepEqual(f.published(),{teams:[]});
+  assert.equal(f.window.gpsCloud.user.id,"Recovered");
+  assert.equal(f.location.search,"?scoutTheme=dark");
+});
+
+test("invalid callback never falls back to a preexisting session or trusts a URL recovery marker",async()=>{
+  for(const options of [
+    {search:"?code=invalid",exchangeError:{code:"flow_state_expired",message:"Expired"}},
+    {search:"?code=invalid",invalidUser:true,verifier:JSON.stringify("v/PASSWORD_RECOVERY")},
+    {search:"?code=invalid",mismatchedUser:true,verifier:JSON.stringify("v/PASSWORD_RECOVERY")},
+    {hash:"#error=access_denied&error_code=otp_expired"},
+    {hash:"#access_token=unverified&refresh_token=unverified&type=recovery"}
+  ]){
+    const f=await start(false,{...options,session:{user:{id:"Existing"}}});
+    await tick();
+    assert.equal(f.get("passwordForm").hidden,true);
+    assert.equal(f.get("authGate").hidden,false);
+    assert.deepEqual(f.published(),{teams:[]});
+    assert.equal(f.storage.has("gps-password-recovery-user"),false);
+    assert.match(f.get("cloudStatus").textContent,/caducado|No se pudo validar/);
+    assert.equal(f.location.hash,"#home");
+    assert.equal(f.location.search,"");
+  }
+});
+
+test("non-recovery PKCE confirmation opens verified account without a password-reset form",async()=>{
+  const f=await start(false,{search:"?code=confirmation",verifier:JSON.stringify("signup-verifier")});
+  assert.equal(f.get("passwordForm").hidden,true);
+  assert.equal(f.get("authGate").hidden,true);
+  assert.equal(f.published().teams[0].name,"Private Recovered");
+});
+
+test("a data-loading failure after valid confirmation is not reported as an invalid access link",async()=>{
+  const f=await start(false,{search:"?code=confirmation",verifier:JSON.stringify("signup-verifier"),loadError:true});
+  assert.match(f.get("cloudStatus").textContent,/Teams unavailable/);
+  assert.doesNotMatch(f.get("cloudStatus").textContent,/No se pudo validar|caducado/);
+  assert.equal(f.get("authGate").hidden,false);
+  assert.deepEqual(f.published(),{teams:[]});
 });
 
 test("returning to login cancels recovery and clears its session and passwords",async()=>{

@@ -51,8 +51,9 @@ No se necesitan service_role ni contrasenas en el repositorio o por chat.
    por defecto puede restringir destinatarios; registro abierto no garantiza entrega
    publica. Usar cuentas sinteticas controladas para comprobar registro,
    confirmacion y recuperacion de contrasena. PKCE requiere abrir los enlaces en el
-   mismo navegador y pestana donde se solicitaron: el estado de Auth se guarda en
-   `sessionStorage`, no en el almacenamiento local de los CSV.
+   mismo navegador y perfil donde se solicitaron; puede ser otra pestana.
+   Solo el verifier de un solo uso se comparte en `localStorage`; los tokens y
+   la sesion de Auth permanecen en `sessionStorage`, separados de los CSV.
 6. Ejecutar `npm ci --ignore-scripts` y `npm test`. Las pruebas PostgreSQL embebidas
    verifican SQL/RLS reales con un esquema Auth minimo; NO sustituyen la comprobacion
    de SMTP, las politicas/grants existentes ni la integracion REST del proyecto real.
@@ -73,18 +74,26 @@ En el acceso, **Has olvidado la contrasena?** abre un formulario que solo exige
 el correo. **Enviar enlace de recuperacion** usa Auth de Supabase y la URL exacta
 del despliegue como retorno, sin revelar si existe la cuenta ni afirmar la entrega.
 Los errores de envio y limites se muestran para permitir reintentar.
-El enlace debe abrirse en el mismo navegador y pestana donde se solicito (PKCE
-con `sessionStorage`); si el correo abre otra pestana, copiar el enlace a la
-pestana original. No cerrar esa pestana hasta terminar.
+El enlace debe abrirse en el mismo navegador y perfil donde se solicito;
+puede abrirse desde el correo en otra pestana. El verifier PKCE se comparte
+entre pestanas y se elimina al consumirlo, sin compartir los tokens de sesion.
+Pedir otro enlace reemplaza ese verifier: usar el ultimo enlace solicitado.
+Los enlaces pedidos antes de esta correccion solo conservan su verifier en la
+pestana original; solicitar uno nuevo para abrirlo en otra pestana.
 
-El callback de recuperacion abre **Nueva contrasena**, sin cargar equipos antes
-del cambio. Exige al menos 12 caracteres y confirmacion coincidente.
+El callback intercambia explicitamente el codigo PKCE, verifica el usuario con
+Auth y utiliza el tipo de retorno verificado del SDK para abrir **Nueva
+contrasena**, sin cargar equipos antes del cambio. Los parametros de callback
+se retiran del historial antes de cargar Auth. Un callback fallido no utiliza
+una sesion anterior como alternativa. Exige al menos 12 caracteres y confirmacion coincidente.
 Recargar esa pestana conserva el formulario mientras siga la sesion de
 recuperacion. Tras guardar en Auth se limpia el formulario y se abre la cuenta.
 Los enlaces caducados o invalidos muestran un aviso para solicitar otro.
 No requiere migraciones ni cambios en los permisos de datos. La entrega real
 depende de la configuracion SMTP y las URLs autorizadas descritas arriba;
 las pruebas automatizadas no envian correos ni cambian usuarios reales.
+Incluyen el SDK Auth fijado a la misma version de produccion con respuestas
+sinteticas para el intercambio entre pestanas, verificacion y cambio de clave.
 
 ### Analisis por periodo
 
